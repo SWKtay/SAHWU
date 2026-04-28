@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบฐานข้อมูลการยื่นขอตำแหน่งวิชาการ | สำนักวิชาสหเวชศาสตร์ ม.วลัยลักษณ์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --c-orange:#f37321;
+  --c-orange-dark:#d65f17;
+  --c-orange-light:#fff1e6;
+  --c-purple:#7b5aa6;
+  --c-purple-dark:#5d4280;
+  --c-purple-light:#f1ecf6;
+  --c-white:#ffffff;
+  --c-bg:#fafaf7;
+  --c-text:#2a2a2a;
+  --c-text-muted:#6b6b6b;
+  --c-border:#e5e5e0;
+  --c-success:#16a34a;
+  --c-warn:#eab308;
+  --c-danger:#dc2626;
+  --c-info:#0ea5e9;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 14px rgba(123,90,166,.08);
+  --shadow-lg:0 12px 32px rgba(243,115,33,.15);
+  --radius:14px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'IBM Plex Sans Thai','Sarabun',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--c-bg);
+  color:var(--c-text);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:inherit;text-decoration:none}
+
+/* Layout */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{
+  background:linear-gradient(180deg,#7b5aa6 0%,#5d4280 100%);
+  color:#fff;padding:0;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  box-shadow:4px 0 20px rgba(123,90,166,.15);
+}
+.brand{
+  padding:18px 18px 20px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0));
+  text-align:center;
+}
+.brand-logo{
+  width:100%;max-width:220px;
+  margin:0 auto 12px;display:block;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.25));
+}
+.brand-logo svg{display:block;width:100%;height:auto}
+.brand-title{font-weight:700;font-size:13.5px;line-height:1.35;text-align:center;margin-top:4px}
+.brand-sub{font-size:10.5px;opacity:.78;margin-top:3px;text-align:center}
+
+.nav{padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.nav-section{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 12px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 14px;border-radius:10px;
+  color:rgba(255,255,255,.85);font-weight:500;font-size:13.5px;
+  transition:all .15s;
+  text-align:left;width:100%;
+}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{
+  background:var(--c-orange);color:#fff;
+  box-shadow:0 4px 14px rgba(243,115,33,.35);
+}
+.nav-icon{width:20px;height:20px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.25)}
+
+.sidebar-foot{margin-top:auto;padding:14px 16px 18px;font-size:11px;opacity:.6;line-height:1.4;border-top:1px solid rgba(255,255,255,.1)}
+
+/* Main */
+.main{padding:28px 32px;max-width:1500px;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:14px}
+.page-title{font-size:22px;font-weight:700;color:var(--c-text);display:flex;align-items:center;gap:10px}
+.page-sub{color:var(--c-text-muted);font-size:13px;margin-top:3px}
+.title-bar{height:28px;width:5px;background:var(--c-orange);border-radius:3px}
+
+/* Filter bar */
+.filterbar{
+  background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);
+  padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);margin-bottom:20px;
+}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-label{font-size:11px;color:var(--c-text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.filter-input,.filter-select{
+  border:1px solid var(--c-border);background:#fff;
+  padding:8px 12px;border-radius:8px;font-size:13.5px;color:var(--c-text);
+  outline:none;transition:all .15s;min-width:160px;
+}
+.filter-input:focus,.filter-select:focus{border-color:var(--c-orange);box-shadow:0 0 0 3px rgba(243,115,33,.12)}
+.filter-search{min-width:240px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237b5aa6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><path d='m21 21-4.3-4.3'/></svg>");background-repeat:no-repeat;background-position:10px 50%;padding-left:34px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:22px}
+.stat-card{
+  background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:var(--shadow-sm);
+  position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c-orange)}
+.stat-card.purple::before{background:var(--c-purple)}
+.stat-card.green::before{background:var(--c-success)}
+.stat-card.amber::before{background:var(--c-warn)}
+.stat-card.red::before{background:var(--c-danger)}
+.stat-label{font-size:12px;color:var(--c-text-muted);font-weight:500;letter-spacing:.02em}
+.stat-value{font-size:30px;font-weight:700;color:var(--c-text);margin-top:6px;font-feature-settings:"tnum"}
+.stat-pct{font-size:13px;color:var(--c-text-muted);margin-top:2px;font-weight:500}
+.stat-pct strong{color:var(--c-orange);font-weight:700}
+.stat-card.purple .stat-pct strong{color:var(--c-purple)}
+.stat-card.green .stat-pct strong{color:var(--c-success)}
+.stat-card.amber .stat-pct strong{color:#b8860b}
+.stat-card.red .stat-pct strong{color:var(--c-danger)}
+
+.stats-section{margin-bottom:22px}
+.stats-section-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:15px;font-weight:600;color:var(--c-text);margin-bottom:12px;
+}
+.section-pill{padding:3px 10px;background:var(--c-purple-light);color:var(--c-purple-dark);border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.02em}
+.section-pill.orange{background:var(--c-orange-light);color:var(--c-orange-dark)}
+
+/* Card */
+.card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-head{padding:16px 18px;border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-body{padding:14px 18px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:9px;font-weight:600;font-size:13px;
+  transition:all .15s;border:1px solid transparent;
+}
+.btn-primary{background:var(--c-orange);color:#fff;box-shadow:0 4px 12px rgba(243,115,33,.25)}
+.btn-primary:hover{background:var(--c-orange-dark);transform:translateY(-1px);box-shadow:0 6px 16px rgba(243,115,33,.35)}
+.btn-secondary{background:var(--c-purple);color:#fff}
+.btn-secondary:hover{background:var(--c-purple-dark);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--c-text);border-color:var(--c-border)}
+.btn-ghost:hover{background:#f6f4f0;border-color:var(--c-purple)}
+.btn-sm{padding:6px 11px;font-size:12px}
+.btn-icon{
+  width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;color:var(--c-text-muted);transition:all .15s;
+}
+.btn-icon:hover{background:var(--c-purple-light);color:var(--c-purple)}
+.btn-icon.danger:hover{background:#fee;color:var(--c-danger)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;border-radius:0 0 var(--radius) var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{
+  background:#faf7f2;color:var(--c-purple-dark);font-weight:600;
+  text-align:left;padding:11px 14px;border-bottom:1.5px solid var(--c-border);
+  white-space:nowrap;font-size:12.5px;letter-spacing:.02em;
+}
+tbody td{padding:11px 14px;border-bottom:1px solid #f2efea;vertical-align:middle}
+tbody tr:hover{background:#fbf8f3}
+tbody tr:last-child td{border-bottom:none}
+.col-actions{text-align:right;white-space:nowrap}
+.col-num{font-feature-settings:"tnum";color:var(--c-text-muted);width:50px}
+.empty{text-align:center;padding:60px 20px;color:var(--c-text-muted)}
+.empty-icon{font-size:42px;margin-bottom:12px;opacity:.4}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge-purple{background:var(--c-purple-light);color:var(--c-purple-dark)}
+.badge-orange{background:var(--c-orange-light);color:var(--c-orange-dark)}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#e0f2fe;color:#075985}
+.badge-grey{background:#f1f1ee;color:#555}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+/* Status pipeline */
+.pipeline{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:0;background:#faf7f2;border-radius:12px;padding:14px;border:1px solid var(--c-border);
+}
+.pipeline-step{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;padding:0 4px;
+}
+.pipeline-step::after{
+  content:"";position:absolute;top:18px;left:60%;right:-40%;height:2px;background:#e5e1d8;z-index:0;
+}
+.pipeline-step:last-child::after{display:none}
+.pipeline-step.done::after{background:var(--c-orange)}
+.pipeline-circle{
+  width:36px;height:36px;border-radius:50%;
+  background:#fff;border:2px solid #d8d3c8;color:#9b9682;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+  position:relative;z-index:1;transition:all .2s;
+}
+.pipeline-step.done .pipeline-circle{background:var(--c-orange);border-color:var(--c-orange);color:#fff;box-shadow:0 4px 10px rgba(243,115,33,.3)}
+.pipeline-step.current .pipeline-circle{background:var(--c-purple);border-color:var(--c-purple);color:#fff;box-shadow:0 0 0 4px rgba(123,90,166,.15);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(123,90,166,.15)}50%{box-shadow:0 0 0 8px rgba(123,90,166,.05)}}
+.pipeline-label{margin-top:8px;font-size:10.5px;font-weight:500;color:var(--c-text-muted);line-height:1.3;max-width:120px}
+.pipeline-step.done .pipeline-label,.pipeline-step.current .pipeline-label{color:var(--c-text);font-weight:600}
+
+.mini-pipeline{display:flex;align-items:center;gap:2px}
+.mini-pipeline-dot{
+  width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:700;background:#ececec;color:#aaa;
+}
+.mini-pipeline-dot.done{background:var(--c-orange);color:#fff}
+.mini-pipeline-dot.current{background:var(--c-purple);color:#fff;box-shadow:0 0 0 2px rgba(123,90,166,.2)}
+.mini-pipeline .line{width:6px;height:2px;background:#ddd}
+.mini-pipeline .line.done{background:var(--c-orange)}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(45,30,60,.5);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.modal-bg.show{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:18px;width:100%;max-width:760px;max-height:92vh;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.18);display:flex;flex-direction:column;
+  animation:slideUp .25s;
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#fff 0%,var(--c-orange-light) 100%);
+}
+.modal-title{font-size:16px;font-weight:700;color:var(--c-purple-dark)}
+.modal-body{padding:20px 22px;overflow-y:auto;flex:1}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--c-border);display:flex;gap:10px;justify-content:flex-end;background:#fafaf7}
+
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px}
+.form-grid.full{grid-template-columns:1fr}
+.form-row{display:flex;flex-direction:column;gap:5px}
+.form-row.span2{grid-column:span 2}
+.form-label{font-size:12px;font-weight:600;color:var(--c-text-muted);text-transform:uppercase;letter-spacing:.03em}
+.form-label .req{color:var(--c-danger)}
+.form-input,.form-select,.form-textarea{
+  border:1px solid var(--c-border);background:#fff;padding:10px 12px;border-radius:9px;
+  font-size:14px;color:var(--c-text);outline:none;transition:all .15s;width:100%;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--c-orange);box-shadow:0 0 0 3px rgba(243,115,33,.12)}
+.form-textarea{min-height:70px;resize:vertical;font-family:inherit}
+
+/* Status select segmented */
+.status-options{display:grid;grid-template-columns:1fr;gap:6px;margin-top:4px}
+.status-opt{
+  border:1.5px solid var(--c-border);border-radius:9px;padding:9px 12px;cursor:pointer;
+  display:flex;align-items:center;gap:10px;transition:all .15s;background:#fff;
+}
+.status-opt:hover{border-color:var(--c-purple);background:#fcfaff}
+.status-opt.sel{border-color:var(--c-orange);background:var(--c-orange-light);box-shadow:0 0 0 2px rgba(243,115,33,.12)}
+.status-opt-num{
+  width:28px;height:28px;border-radius:50%;background:#ececec;color:#777;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;
+}
+.status-opt.sel .status-opt-num{background:var(--c-orange);color:#fff}
+.status-opt-txt{font-size:13px;color:var(--c-text);font-weight:500;flex:1;line-height:1.35}
+
+/* Detail */
+.detail-section{margin-bottom:18px}
+.detail-section-title{font-weight:600;color:var(--c-purple-dark);margin-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px}
+.detail-item{padding:8px 0}
+.detail-key{font-size:11.5px;color:var(--c-text-muted);font-weight:500}
+.detail-val{font-size:14px;color:var(--c-text);font-weight:500;margin-top:2px;word-break:break-word}
+.detail-val a{color:var(--c-purple-dark);text-decoration:underline;font-weight:500}
+.detail-val a:hover{color:var(--c-orange)}
+
+/* Section Cards (colored) */
+.sec-card{
+  border:1.5px solid;border-radius:14px;padding:16px 18px;margin-bottom:14px;
+}
+.sec-card .sec-title{
+  display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;margin-bottom:10px;
+}
+.sec-card .sec-title-icon{width:22px;height:22px;flex-shrink:0}
+.sec-blue{background:#f0f7ff;border-color:#cfe3fb;color:#0c4a8a}
+.sec-blue .sec-title{color:#0c4a8a}
+.sec-orange{background:#fff7ee;border-color:#ffd7b3;color:#a64a0c}
+.sec-orange .sec-title{color:#a64a0c}
+.sec-green{background:#f0faf3;border-color:#bce5c8;color:#15803d}
+.sec-green .sec-title{color:#15803d}
+.sec-purple{background:#f7f2fc;border-color:#dccdef;color:#5d4280}
+.sec-purple .sec-title{color:#5d4280}
+.sec-navy{background:#f1f4fb;border-color:#c5cfe5;color:#1e3a8a}
+.sec-navy .sec-title{color:#1e3a8a}
+.sec-teal{background:#f0fbfa;border-color:#b6e3df;color:#0f766e}
+.sec-teal .sec-title{color:#0f766e}
+
+/* Eval status segmented */
+.eval-status{display:grid;grid-template-columns:1fr;gap:5px;margin-top:4px}
+.eval-opt{
+  border:1.5px solid var(--c-border);border-radius:8px;padding:8px 11px;cursor:pointer;
+  display:flex;align-items:center;gap:9px;transition:all .15s;background:#fff;font-size:13px;
+}
+.eval-opt:hover{border-color:var(--c-purple)}
+.eval-opt.sel{border-color:var(--c-orange);background:var(--c-orange-light)}
+.eval-opt-num{
+  width:22px;height:22px;border-radius:50%;background:#ececec;color:#777;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;
+}
+.eval-opt.sel .eval-opt-num{background:var(--c-orange);color:#fff}
+
+/* Checkbox row */
+.chk-row{display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer;font-size:13.5px}
+.chk-row input{margin-top:3px;accent-color:var(--c-orange);width:16px;height:16px;cursor:pointer}
+.chk-row span{line-height:1.4}
+
+/* Eval status pill (in detail view) */
+.eval-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:600;background:#f1f1ee;color:#555}
+.eval-pill.done{background:#dcfce7;color:#166534}
+.eval-pill.progress{background:#fef3c7;color:#92400e}
+
+/* Charts */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:22px}
+.chart-card{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.chart-card-title{font-size:14.5px;font-weight:600;color:var(--c-purple-dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.chart-canvas-wrap{position:relative;height:280px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;background:var(--c-purple-dark);color:#fff;
+  padding:13px 20px;border-radius:12px;font-weight:500;font-size:13.5px;
+  box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:200;
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(80px);opacity:0;transition:all .3s;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#16a34a}
+.toast.error{background:var(--c-danger)}
+
+/* Print */
+@media print{
+  .sidebar,.filterbar,.btn,.col-actions,.no-print{display:none !important}
+  .app{grid-template-columns:1fr}
+  body{background:#fff}
+  .main{padding:0}
+  .card,.stat-card,.chart-card{box-shadow:none;border:1px solid #ccc}
+}
+
+/* Responsive */
+@media (max-width: 900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:relative;height:auto}
+  .form-grid{grid-template-columns:1fr}
+  .form-row.span2{grid-column:auto}
+  .pipeline{grid-template-columns:repeat(4,1fr);row-gap:18px}
+}
+.icon{width:18px;height:18px;flex-shrink:0}
+.flex{display:flex}.gap-2{gap:8px}.gap-3{gap:12px}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.text-muted{color:var(--c-text-muted)}.text-orange{color:var(--c-orange)}.text-purple{color:var(--c-purple)}
+.mt-3{margin-top:12px}.mb-3{margin-bottom:12px}.mt-4{margin-top:18px}.mb-4{margin-bottom:18px}
+.hide{display:none !important}
+
+/* Toggle group */
+.toggle-group{display:inline-flex;background:#f1ecf6;padding:3px;border-radius:10px;border:1px solid var(--c-border)}
+.toggle-btn{padding:7px 14px;border-radius:8px;font-weight:600;font-size:12.5px;color:var(--c-text-muted);transition:all .15s}
+.toggle-btn.active{background:#fff;color:var(--c-purple-dark);box-shadow:0 2px 6px rgba(123,90,166,.18)}
+
+/* Group label */
+.grp-1{background:linear-gradient(135deg,#fff1e6,#ffe1c8);color:#a64a0c;padding:3px 10px;border-radius:18px;font-size:11.5px;font-weight:700}
+.grp-2{background:linear-gradient(135deg,#f1ecf6,#e2d4f0);color:#4d3672;padding:3px 10px;border-radius:18px;font-size:11.5px;font-weight:700}
+
+
+/* Prof method selector */
+.prof-method-wrap{margin:8px 0 12px;padding:14px;background:linear-gradient(135deg,#fff8f0,#f7f1fb);border:1px dashed var(--c-purple);border-radius:12px}
+.prof-method-title{font-size:12.5px;font-weight:700;color:var(--c-purple-dark);margin-bottom:8px}
+.method-option{display:flex;gap:10px;padding:10px 12px;border:1.5px solid var(--c-border);border-radius:9px;background:#fff;margin-bottom:6px;cursor:pointer;transition:all .15s;align-items:flex-start}
+.method-option:hover{border-color:var(--c-purple);background:#fdfaff}
+.method-option.sel{border-color:var(--c-orange);background:var(--c-orange-light);box-shadow:0 0 0 2px rgba(243,115,33,.12)}
+.method-option input{margin-top:3px;flex-shrink:0}
+.method-option-text{font-size:13px;line-height:1.45;flex:1}
+.method-option-name{font-weight:700;color:var(--c-purple-dark);margin-bottom:2px}
+
+/* Faculty due date helper */
+.due-helper{font-size:11.5px;color:var(--c-text-muted);margin-top:4px;padding:6px 10px;background:#faf7f2;border-left:3px solid var(--c-orange);border-radius:0 6px 6px 0;line-height:1.4}
+.due-helper strong{color:var(--c-orange-dark)}
+.fac-due-warning{background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:14px;font-size:11px;font-weight:700;display:inline-block}
+.fac-due-ok{background:#dcfce7;color:#166534;padding:2px 8px;border-radius:14px;font-size:11px;font-weight:700;display:inline-block}
+.fac-due-soon{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:14px;font-size:11px;font-weight:700;display:inline-block}
+
+
+/* Due dates dashboard */
+.due-dashboard{background:#fff;border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:18px;overflow:hidden}
+.due-dashboard-head{padding:14px 18px;background:linear-gradient(135deg,#fff 0%,var(--c-orange-light) 100%);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--c-border)}
+.due-dashboard-title{font-weight:700;font-size:14.5px;color:var(--c-purple-dark);display:flex;align-items:center;gap:8px}
+.due-list{max-height:400px;overflow-y:auto}
+.due-item{padding:11px 18px;border-bottom:1px solid #f2efea;display:flex;align-items:center;gap:12px;transition:all .15s;cursor:pointer}
+.due-item:hover{background:#fbf8f3}
+.due-item:last-child{border-bottom:none}
+.due-rank{width:28px;height:28px;border-radius:50%;background:var(--c-purple-light);color:var(--c-purple-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.due-item.overdue .due-rank{background:#fee2e2;color:#991b1b}
+.due-item.soon .due-rank{background:#fef3c7;color:#92400e}
+.due-info{flex:1;min-width:0}
+.due-name{font-weight:600;font-size:13.5px;color:var(--c-text)}
+.due-meta{font-size:11.5px;color:var(--c-text-muted);margin-top:2px}
+.due-target{font-size:12px;color:var(--c-purple-dark);font-weight:500}
+.due-time{text-align:right;flex-shrink:0;min-width:140px}
+.due-date-line{font-weight:700;font-size:13px;color:var(--c-text)}
+.due-empty{padding:36px 16px;text-align:center;color:var(--c-text-muted)}
+
+
+/* Last update / share badges */
+.last-update-badge{display:inline-flex;align-items:center;gap:5px;background:#f1ecf6;color:var(--c-purple-dark);padding:3px 10px;border-radius:14px;font-size:11.5px;font-weight:600}
+.last-update-badge svg{width:12px;height:12px}
+
+/* Share modal */
+.share-section{margin-bottom:14px}
+.share-section-title{font-size:13px;font-weight:700;color:var(--c-purple-dark);margin-bottom:6px}
+.share-url-wrap{display:flex;gap:8px;align-items:center}
+.share-url{flex:1;padding:8px 10px;background:#faf7f2;border:1px solid var(--c-border);border-radius:8px;font-size:11.5px;font-family:monospace;word-break:break-all;max-height:80px;overflow-y:auto}
+.qr-wrap{display:flex;justify-content:center;padding:14px;background:#fff;border:1px solid var(--c-border);border-radius:10px}
+.qr-img{display:block}
+.deploy-step{display:flex;gap:10px;padding:10px 12px;background:#faf7f2;border-radius:9px;margin-bottom:6px;font-size:13px;border-left:3px solid var(--c-orange)}
+.deploy-step-num{width:24px;height:24px;border-radius:50%;background:var(--c-orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.deploy-step a{color:var(--c-orange-dark);font-weight:600;text-decoration:underline}
+
+
+
+
+/* Dialog confirm */
+.confirm-msg{font-size:14px;line-height:1.6;color:var(--c-text);padding:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="SAHncLOGO.png" alt="รูปในโฟลเดอร์"width="220" height="auto">
+      </div>
+      <div class="brand-title">ระบบฐานข้อมูลการยื่นขอตำแหน่งทางวิชาการ</div>
+      <div class="brand-sub">สำนักวิชาสหเวชศาสตร์ • มหาวิทยาลัยวลัยลักษณ์</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">เมนูหลัก</div>
+      <button class="nav-item active" data-tab="applicants">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>ผู้ยื่นขอตำแหน่ง</span>
+        <span class="nav-badge" id="navBadgeApplicants">0</span>
+      </button>
+      <button class="nav-item" data-tab="faculty">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>รายชื่อคณาจารย์</span>
+        <span class="nav-badge" id="navBadgeFaculty">0</span>
+      </button>
+      <button class="nav-item" data-tab="report">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>รายงานสรุปประจำปี</span>
+      </button>
+      <div class="nav-section">เครื่องมือ</div>
+      <button class="nav-item" id="btnShare">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>แชร์ระบบ / QR Code</span>
+      </button>
+      <button class="nav-item" id="btnExport">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>ส่งออกข้อมูล (JSON)</span>
+      </button>
+      <button class="nav-item" id="btnImport">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>นำเข้าข้อมูล (JSON)</span>
+      </button>
+      <button class="nav-item" id="btnPrint">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>พิมพ์รายงาน</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      © 2569 SAHWU<br>
+      
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- ============ TAB 1: APPLICANTS ============ -->
+    <section id="tab-applicants" class="tab-content">
+      <div class="topbar">
+        <div>
+          <div class="page-title"><span class="title-bar"></span>ผู้ยื่นขอตำแหน่งทางวิชาการ</div>
+          <div class="page-sub">สรุปภาพรวมและจัดการข้อมูลผู้ยื่นขอกำหนดตำแหน่งทางวิชาการ</div>
+        </div>
+        <button class="btn btn-primary" id="btnAddApplicant">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มผู้ยื่นขอ
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filterbar">
+        <div class="filter-group">
+          <label class="filter-label">ปีงบประมาณ</label>
+          <select class="filter-select" id="fltYear"></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">กลุ่ม</label>
+          <select class="filter-select" id="fltGroup">
+            <option value="all">ทั้งหมด</option>
+            <option value="1">กลุ่มที่ 1 (เข้าเกณฑ์)</option>
+            <option value="2">กลุ่มที่ 2 (ประสงค์)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">สถานะ</label>
+          <select class="filter-select" id="fltStatus">
+            <option value="all">ทั้งหมด</option>
+            <option value="done">ดำเนินการเรียบร้อย</option>
+            <option value="progress">อยู่ระหว่างดำเนินการ</option>
+            <option value="pending">ยังไม่ดำเนินการ</option>
+          </select>
+        </div>
+        <div class="filter-group" style="flex:1;min-width:240px">
+          <label class="filter-label">ค้นหา</label>
+          <input type="text" class="filter-input filter-search" id="fltSearch" placeholder="ค้นหาตามชื่อ-สกุล...">
+        </div>
+        <div class="filter-group" style="margin-left:auto">
+          <label class="filter-label">&nbsp;</label>
+          <button class="btn btn-ghost btn-sm" id="btnResetFilter">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            รีเซ็ต
+          </button>
+        </div>
+      </div>
+
+      <!-- GROUP 1 STATS -->
+      <div class="stats-section">
+        <div class="stats-section-title">
+          <span class="section-pill orange">กลุ่มที่ 1</span>
+          เข้าเกณฑ์การยื่นขอกำหนดตำแหน่งทางวิชาการ
+        </div>
+        <div class="stats-grid" id="g1Stats"></div>
+      </div>
+
+      <!-- GROUP 2 STATS -->
+      <div class="stats-section">
+        <div class="stats-section-title">
+          <span class="section-pill">กลุ่มที่ 2</span>
+          ประสงค์ยื่นขอกำหนดตำแหน่งทางวิชาการ
+        </div>
+        <div class="stats-grid" id="g2Stats"></div>
+      </div>
+
+      <!-- TOTAL -->
+      <div class="card mb-4">
+        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--c-orange),var(--c-purple));display:flex;align-items:center;justify-content:center">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--c-text-muted);font-weight:500">ผู้ยื่นขอทั้งหมด (กลุ่มที่ 1 + กลุ่มที่ 2)</div>
+              <div style="font-size:24px;font-weight:700"><span id="totalApplicants">0</span> ราย</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap">
+            <div><span class="dot" style="background:var(--c-success)"></span> ดำเนินการเรียบร้อย: <strong id="tDone">0</strong></div>
+            <div><span class="dot" style="background:var(--c-warn)"></span> อยู่ระหว่างดำเนินการ: <strong id="tProg">0</strong></div>
+            <div><span class="dot" style="background:#888"></span> ยังไม่ดำเนินการ: <strong id="tPend">0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applicants Table -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            รายการผู้ยื่นขอ
+          </div>
+          <span class="text-muted" id="listCount" style="font-size:12.5px"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblApplicants">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th>ชื่อ-สกุล</th>
+                <th>กลุ่ม</th>
+                <th>ตำแหน่งที่ขอ</th>
+                <th>ปีงบประมาณ</th>
+                <th>ขั้นตอนสถานะ</th>
+                <th>สถานะ</th>
+                <th class="col-actions">การดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyApplicants"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: FACULTY ============ -->
+    <section id="tab-faculty" class="tab-content hide">
+      <div class="topbar">
+        <div>
+          <div class="page-title"><span class="title-bar"></span>รายชื่อคณาจารย์</div>
+          <div class="page-sub">จัดการรายชื่อคณาจารย์ในสำนักวิชาสหเวชศาสตร์ • <span class="last-update-badge" id="facLastUpdate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.78.94 6.5 2.5L21 8"/><polyline points="21 3 21 9 15 9"/></svg> อัปเดตล่าสุด: -</span></div>
+        </div>
+        <button class="btn btn-primary" id="btnAddFaculty">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มอาจารย์
+        </button>
+      </div>
+
+      <div class="filterbar">
+        <div class="filter-group">
+          <label class="filter-label">ตำแหน่ง</label>
+          <select class="filter-select" id="fltFacTitle"></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">สาขาวิชา</label>
+          <select class="filter-select" id="fltFacDept"></select>
+        </div>
+        <div class="filter-group" style="flex:1;min-width:260px">
+          <label class="filter-label">ค้นหา</label>
+          <input type="text" class="filter-input filter-search" id="fltFacSearch" placeholder="ค้นหาตามชื่อ-สกุล หรือสาขา...">
+        </div>
+      </div>
+
+      <div class="stats-grid" id="facStats"></div>
+
+      <!-- Due dates dashboard -->
+      <div class="due-dashboard">
+        <div class="due-dashboard-head">
+          <div class="due-dashboard-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            รายชื่ออาจารย์ใกล้ครบกำหนดขอตำแหน่งวิชาการ
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="fac-due-warning" id="dueOverdueCount">เลยกำหนด 0</span>
+            <span class="fac-due-soon" id="dueSoonCount">ใกล้ครบ 0</span>
+          </div>
+        </div>
+        <div class="due-list" id="dueList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            รายชื่อคณาจารย์ทั้งหมด
+          </div>
+          <span class="text-muted" id="facCount" style="font-size:12.5px"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblFaculty">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th>ตำแหน่ง</th>
+                <th>ชื่อ-สกุล</th>
+                <th>สาขาวิชา</th>
+                <th>ประเภทสัญญา</th>
+                <th>วันที่เริ่มงาน</th>
+                <th>ครบกำหนดขอตำแหน่งต่อไป</th>
+                <th>อัปเดตล่าสุด</th>
+                <th class="col-actions">การดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFaculty"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: REPORT ============ -->
+    <section id="tab-report" class="tab-content hide">
+      <div class="topbar">
+        <div>
+          <div class="page-title"><span class="title-bar"></span>รายงานสรุปประจำปี</div>
+          <div class="page-sub">รายงานวิเคราะห์ข้อมูลการยื่นขอตำแหน่งทางวิชาการ</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <select class="filter-select" id="rptYear" style="min-width:160px"></select>
+          <button class="btn btn-secondary" onclick="window.print()">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            พิมพ์
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="rptKPI"></div>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="13" y="9" width="3" height="9"/><rect x="19" y="6" width="3" height="12"/></svg>
+            สถานะการดำเนินการ
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartStatus"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l4 4"/></svg>
+            สัดส่วนกลุ่มผู้ยื่นขอ
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartGroup"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+            ขั้นตอนสถานะ (Pipeline)
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartPipeline"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M22 11h-6M19 8v6"/></svg>
+            ผู้ยื่นตามตำแหน่งที่ขอ
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chartTarget"></canvas></div>
+        </div>
+        <div class="chart-card" style="grid-column:1/-1">
+          <div class="chart-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-orange)" stroke-width="2"><path d="M3 3v18h18"/><polyline points="3 17 9 11 13 15 21 7"/></svg>
+            แนวโน้มจำนวนผู้ยื่นขอตามปีงบประมาณ
+          </div>
+          <div class="chart-canvas-wrap" style="height:260px"><canvas id="chartTrend"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--c-purple)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            ตารางสรุปรายชื่อ
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="tblReport">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th>ชื่อ-สกุล</th>
+                <th>กลุ่ม</th>
+                <th>ตำแหน่งที่ขอ</th>
+                <th>ปีงบประมาณ</th>
+                <th>ขั้นตอน</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyReport"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal: Applicant Form -->
+<div class="modal-bg" id="modalApplicant">
+  <div class="modal" style="max-width:880px">
+    <div class="modal-head">
+      <div class="modal-title" id="modAppTitle">เพิ่มผู้ยื่นขอตำแหน่ง</div>
+      <button class="btn-icon" data-close="modalApplicant"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="formApplicant">
+        <input type="hidden" id="appId">
+        <div class="detail-section-title">ข้อมูลผู้ยื่นขอ</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label">คำนำหน้า <span class="req">*</span></label>
+            <select class="form-select" id="appTitle" required>
+              <option value="">— เลือก —</option>
+              <option>นาย</option><option>นาง</option><option>นางสาว</option>
+              <option>อาจารย์</option><option>อาจารย์ ดร.</option>
+              <option>ผศ.</option><option>ผศ.ดร.</option>
+              <option>รศ.</option><option>รศ.ดร.</option>
+              <option>ศ.</option><option>ศ.ดร.</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">เลือกจากรายชื่อคณาจารย์</label>
+            <select class="form-select" id="appFacultySelect">
+              <option value="">— กรอกเอง —</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">ชื่อ <span class="req">*</span></label>
+            <input class="form-input" id="appFirst" required>
+          </div>
+          <div class="form-row">
+            <label class="form-label">สกุล <span class="req">*</span></label>
+            <input class="form-input" id="appLast" required>
+          </div>
+          <div class="form-row">
+            <label class="form-label">สาขาวิชา</label>
+            <input class="form-input" id="appDept">
+          </div>
+          <div class="form-row">
+            <label class="form-label">ตำแหน่งที่ขอ <span class="req">*</span></label>
+            <select class="form-select" id="appTarget" required>
+              <option value="">— เลือก —</option>
+              <option value="ผศ.">ผู้ช่วยศาสตราจารย์ (ผศ.)</option>
+              <option value="รศ.">รองศาสตราจารย์ (รศ.)</option>
+              <option value="ศ.">ศาสตราจารย์ (ศ.)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">กลุ่ม <span class="req">*</span></label>
+            <select class="form-select" id="appGroup" required>
+              <option value="1">กลุ่มที่ 1 — เข้าเกณฑ์ต้องยื่นขอ</option>
+              <option value="2">กลุ่มที่ 2 — ประสงค์ยื่นขอ</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">บันทึกข้อมูล ณ ปีงบประมาณ <span class="req">*</span></label>
+            <input type="number" class="form-input" id="appYearRecord" required min="2560" max="2600">
+          </div>
+          <div class="form-row">
+            <label class="form-label">ปีที่ประสงค์ยื่นขอฯ</label>
+            <input type="number" class="form-input" id="appYearWish" min="2560" max="2600">
+          </div>
+          <div class="form-row">
+            <label class="form-label">ปีที่ถึงเกณฑ์ยื่นขอฯ</label>
+            <input type="number" class="form-input" id="appYearDue" min="2560" max="2600">
+          </div>
+        </div>
+
+        <!-- Folder section -->
+        <div class="sec-card sec-orange" style="margin-top:18px">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Folder เอกสาร
+          </div>
+          <div class="form-grid">
+            <div class="form-row span2">
+              <label class="form-label">ลิงก์โฟลเดอร์เอกสาร (Google Drive / OneDrive)</label>
+              <input type="url" class="form-input" id="appFolderLink" placeholder="https://drive.google.com/...">
+            </div>
+            <div class="form-row">
+              <label class="form-label">วันที่ผู้ขอฯ แจ้งรับ Folder</label>
+              <input type="date" class="form-input" id="appFolderRequest">
+            </div>
+            <div class="form-row">
+              <label class="form-label">วันที่เจ้าหน้าที่นำส่ง Folder</label>
+              <input type="date" class="form-input" id="appFolderDeliver">
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall status -->
+        <div class="detail-section-title" style="margin-top:8px">สถานะขั้นตอนภาพรวม (0–6)</div>
+        <div class="status-options" id="statusOptions"></div>
+
+        <!-- ส่วนที่ 1 -->
+        <div class="sec-card sec-blue" style="margin-top:18px">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            ส่วนที่ 1: เอกสารประกอบการสอน / เอกสารคำสอน
+          </div>
+          <label class="form-label">เอกสารที่ใช้ประเมินผลการสอน</label>
+          <label class="chk-row"><input type="checkbox" id="appP1DocTeaching"><span>เอกสารประกอบการสอน (สำหรับตำแหน่ง ผศ.)</span></label>
+          <label class="chk-row"><input type="checkbox" id="appP1DocLecture"><span>เอกสารคำสอน (สำหรับตำแหน่ง รศ.)</span></label>
+          <hr style="border:none;border-top:1px solid #cfe3fb;margin:10px 0">
+          <label class="form-label">สถานะการประเมินผลการสอน</label>
+          <div class="eval-status" id="p1StatusOptions"></div>
+          <div class="form-grid" style="margin-top:12px">
+            <div class="form-row">
+              <label class="form-label">เลขที่หนังสือ อว.</label>
+              <input class="form-input" id="appP1AvNumber" placeholder="เช่น อว. 75xxx/xxxx">
+            </div>
+            <div class="form-row">
+              <label class="form-label">วันที่ผ่านการประเมิน</label>
+              <input type="date" class="form-input" id="appP1PassDate">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">ประธานกรรมการผู้ประเมิน</label>
+              <input class="form-input" id="appP1Chairman" placeholder="ชื่อประธานกรรมการ">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">หมายเหตุ</label>
+              <textarea class="form-textarea" id="appP1Note" placeholder="บันทึกหมายเหตุหรือข้อมูลเพิ่มเติม"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 2 -->
+        <div class="sec-card sec-orange">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+            ส่วนที่ 2: เล่มประวัติผลงานทางวิชาการ
+          </div>
+          <label class="form-label">ประเภทผลงานวิจัยที่ใช้ประกอบการยื่นขอกำหนดตำแหน่งทางวิชาการ</label>
+          <label class="chk-row"><input type="checkbox" id="appP2TypeAsst"><span>การยื่นขอ ผศ. ต้องมีผลงานวิจัยจำนวน 2 เรื่อง คุณภาพระดับ B โดยอย่างน้อย 1 เรื่องต้องเป็น FA หรือ CA</span></label>
+          <label class="chk-row"><input type="checkbox" id="appP2TypeAssoc"><span>การยื่นขอ รศ. ต้องมีผลงานวิจัยจำนวน 3 เรื่อง ประกอบด้วยผลงานคุณภาพระดับ A จำนวน 2 เรื่อง และระดับ B จำนวน 1 เรื่อง โดยผลงานระดับ A ต้องเป็น FA หรือ CA</span></label>
+          <label class="chk-row" id="appP2TypeProfWrap"><input type="checkbox" id="appP2TypeProf"><span>การยื่นขอ <strong>ศ.</strong> (สามารถเลือกวิธีได้ดังนี้)</span></label>
+          <div class="prof-method-wrap hide" id="profMethodWrap">
+            <div class="prof-method-title">เลือกวิธีที่ใช้ในการยื่นขอ ศ.</div>
+            <label class="method-option" data-m="1">
+              <input type="radio" name="profMethod" value="1">
+              <div class="method-option-text">
+                <div class="method-option-name">วิธีที่ 1</div>
+                <div>มีผลงานวิจัยคุณภาพระดับ <strong>A จำนวน 5 เรื่อง</strong> เป็น <strong>FA หรือ CA</strong> ทั้งหมด <em>และ</em>มีหนังสือหรือตำรา <strong>จำนวน 1 เล่ม</strong></div>
+              </div>
+            </label>
+            <label class="method-option" data-m="2-1">
+              <input type="radio" name="profMethod" value="2-1">
+              <div class="method-option-text">
+                <div class="method-option-name">วิธีที่ 2 (1)</div>
+                <div>มีผลงานวิจัยคุณภาพระดับ <strong>A+ จำนวน 2 เรื่อง</strong> เป็น <strong>FA หรือ CA</strong> <em>และ</em>ผลงานคุณภาพระดับ <strong>A จำนวน 3 เรื่อง</strong> โดยอย่างน้อย 1 เรื่องเป็น <strong>FA หรือ CA</strong></div>
+              </div>
+            </label>
+            <label class="method-option" data-m="2-3">
+              <input type="radio" name="profMethod" value="2-3">
+              <div class="method-option-text">
+                <div class="method-option-name">วิธีที่ 2 (3)</div>
+                <div>มีผลงานวิจัยคุณภาพระดับ <strong>A จำนวน 10 เรื่อง</strong> โดยอย่างน้อย <strong>6 เรื่อง</strong> เป็น <strong>FA หรือ CA</strong></div>
+              </div>
+            </label>
+          </div>
+          <hr style="border:none;border-top:1px solid #ffd7b3;margin:10px 0">
+          <label class="form-label">สถานะการประเมินเล่มประวัติผลงานทางวิชาการ</label>
+          <div class="eval-status" id="p2StatusOptions"></div>
+          <div class="form-grid" style="margin-top:12px">
+            <div class="form-row">
+              <label class="form-label">เลขที่หนังสือ อว.</label>
+              <input class="form-input" id="appP2AvNumber" placeholder="เช่น อว. 75xxx/xxxx">
+            </div>
+            <div class="form-row">
+              <label class="form-label">วันที่ผ่านการประเมิน</label>
+              <input type="date" class="form-input" id="appP2PassDate">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">ประธานกรรมการผู้ประเมิน</label>
+              <input class="form-input" id="appP2Chairman" placeholder="ชื่อประธานกรรมการ">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">หมายเหตุ</label>
+              <textarea class="form-textarea" id="appP2Note" placeholder="บันทึกหมายเหตุหรือข้อมูลเพิ่มเติม"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- การประชุมคณะกรรมการ -->
+        <div class="sec-card sec-green">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            การประชุมคณะกรรมการประจำสำนักวิชา
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">ประชุมครั้งที่</label>
+              <input class="form-input" id="appBoardRound" placeholder="เช่น 3/2568">
+            </div>
+            <div class="form-row">
+              <label class="form-label">วันที่ประชุม</label>
+              <input type="date" class="form-input" id="appBoardDate">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">หมายเหตุ</label>
+              <textarea class="form-textarea" id="appBoardNote" placeholder="บันทึกหมายเหตุหรือข้อมูลเพิ่มเติม"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- นำส่ง ทมอ. -->
+        <div class="sec-card sec-purple">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            นำส่งเอกสารไปยัง ทมอ.
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">วันที่นำส่ง</label>
+              <input type="date" class="form-input" id="appTmoDate">
+            </div>
+            <div class="form-row">
+              <label class="form-label">เลขที่หนังสือ (อว.)</label>
+              <input class="form-input" id="appTmoAvNumber" placeholder="เช่น อว. 75xxx/xxxx">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">หมายเหตุ</label>
+              <textarea class="form-textarea" id="appTmoNote" placeholder="บันทึกหมายเหตุหรือข้อมูลเพิ่มเติม"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ได้รับการแต่งตั้ง -->
+        <div class="sec-card sec-navy">
+          <div class="sec-title">
+            <svg class="sec-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/></svg>
+            ได้รับการแต่งตั้ง
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="form-label">วันที่แต่งตั้ง</label>
+              <input type="date" class="form-input" id="appAppointDate">
+            </div>
+            <div class="form-row">
+              <label class="form-label">เลขที่หนังสือแต่งตั้ง</label>
+              <input class="form-input" id="appAppointDocNumber" placeholder="เช่น xxx/xxxx">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">ไฟล์เอกสารการแต่งตั้ง</label>
+              <input type="url" class="form-input" id="appAppointFileLink" placeholder="ชื่อไฟล์หรือลิงก์">
+            </div>
+            <div class="form-row span2">
+              <label class="form-label">หมายเหตุ</label>
+              <textarea class="form-textarea" id="appAppointNote" placeholder="บันทึกหมายเหตุหรือข้อมูลเพิ่มเติม"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- General note -->
+        <div class="detail-section-title" style="margin-top:8px">หมายเหตุภาพรวม</div>
+        <div class="form-grid full">
+          <div class="form-row">
+            <textarea class="form-textarea" id="appNote" placeholder="บันทึกหมายเหตุเพิ่มเติม..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalApplicant">ยกเลิก</button>
+      <button class="btn btn-primary" id="btnSaveApplicant">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detail -->
+<div class="modal-bg" id="modalDetail">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">รายละเอียดผู้ยื่นขอตำแหน่ง</div>
+      <button class="btn-icon" data-close="modalDetail"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalDetail">ปิด</button>
+      <button class="btn btn-primary" id="btnEditFromDetail">แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Faculty Form -->
+<div class="modal-bg" id="modalFaculty">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <div class="modal-title" id="modFacTitle">เพิ่มอาจารย์</div>
+      <button class="btn-icon" data-close="modalFaculty"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form id="formFaculty">
+        <input type="hidden" id="facId">
+        <div class="detail-section-title">ข้อมูลพื้นฐาน</div>
+        <div class="form-grid">
+          <div class="form-row span2">
+            <label class="form-label">ตำแหน่ง <span class="req">*</span></label>
+            <select class="form-select" id="facTitle" required>
+              <option value="">— เลือก —</option>
+              <option>อาจารย์</option><option>อาจารย์ ดร.</option>
+              <option>ผศ.</option><option>ผศ.ดร.</option>
+              <option>รศ.</option><option>รศ.ดร.</option>
+              <option>ศ.</option><option>ศ.ดร.</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">ชื่อ <span class="req">*</span></label>
+            <input class="form-input" id="facFirst" required>
+          </div>
+          <div class="form-row">
+            <label class="form-label">สกุล <span class="req">*</span></label>
+            <input class="form-input" id="facLast" required>
+          </div>
+          <div class="form-row span2">
+            <label class="form-label">สาขาวิชา</label>
+            <select class="form-select" id="facDept">
+              <option value="ไม่ระบุ">ไม่ระบุ</option>
+              <option value="สาขาวิชาเทคนิคการแพทย์">สาขาวิชาเทคนิคการแพทย์</option>
+              <option value="สาขาวิชากายภาพบำบัด">สาขาวิชากายภาพบำบัด</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="detail-section-title" style="margin-top:18px">การจ้างงาน</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label">ประเภทสัญญาจ้าง</label>
+            <select class="form-select" id="facContract">
+              <option value="">— เลือก —</option>
+              <option>ประจำ</option>
+              <option>สัญญาจ้าง 8 ปี</option>
+              <option>อาจารย์สัญญาจ้าง กรณี 10 (3)</option>
+              <option>สัญญาจ้างชั่วคราว</option>
+              <option>อื่น ๆ</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">วันที่เริ่มทำงาน</label>
+            <input type="date" class="form-input" id="facStartDate">
+          </div>
+          <div class="form-row span2 hide" id="facContractNoteWrap">
+            <label class="form-label">ระบุประเภทสัญญา (อื่น ๆ)</label>
+            <input class="form-input" id="facContractNote" placeholder="เช่น สัญญาจ้างพิเศษ / สัญญาทดลองงาน / สัญญาเฉพาะกิจ ฯลฯ">
+          </div>
+        </div>
+
+        <div class="detail-section-title" style="margin-top:18px">ตำแหน่งทางวิชาการ</div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="form-label">วันที่ได้รับตำแหน่งล่าสุด</label>
+            <input type="date" class="form-input" id="facLastAppointDate">
+            <div class="due-helper">นับจากวันที่ได้รับการแต่งตั้งในตำแหน่งปัจจุบัน (ผศ./รศ.) เพื่อใช้คำนวณกำหนดเวลาขอตำแหน่งถัดไป</div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">วันที่ครบกำหนดขอตำแหน่งวิชาการต่อไป</label>
+            <input type="date" class="form-input" id="facNextDueDate" readonly style="background:#faf7f2">
+            <div class="due-helper" id="facDueRule">
+              <strong>เกณฑ์อัตโนมัติ:</strong>
+              อาจารย์ → ผศ. ภายใน 2 ปี (ขยายได้ 2 ครั้ง × 6 เดือน) นับจากวันเริ่มทำงาน •
+              ผศ. → รศ. ภายใน 5 ปี •
+              รศ. → ศ. ภายใน 8 ปี (นับจากวันที่ได้รับแต่งตั้งล่าสุด)
+            </div>
+          </div>
+          <div class="form-row span2">
+            <label class="form-label">การขยายระยะเวลา (สำหรับอาจารย์ → ผศ.)</label>
+            <select class="form-select" id="facExtensions">
+              <option value="0">ไม่ขยาย</option>
+              <option value="1">ขยายครั้งที่ 1 (+6 เดือน)</option>
+              <option value="2">ขยายครั้งที่ 2 (+12 เดือน รวม)</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalFaculty">ยกเลิก</button>
+      <button class="btn btn-primary" id="btnSaveFaculty">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm -->
+<div class="modal-bg" id="modalConfirm">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <div class="modal-title">ยืนยันการลบ</div>
+      <button class="btn-icon" data-close="modalConfirm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-msg" id="confirmMsg">คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalConfirm">ยกเลิก</button>
+      <button class="btn" id="btnConfirmYes" style="background:var(--c-danger);color:#fff">ลบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Share / Deploy -->
+<div class="modal-bg" id="modalShare">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <div class="modal-title">แชร์ระบบ / เปิดในอุปกรณ์อื่น</div>
+      <button class="btn-icon" data-close="modalShare"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="share-section">
+        <div class="share-section-title">📱 QR Code สำหรับลิงก์ปัจจุบัน</div>
+        <div style="font-size:12.5px;color:var(--c-text-muted);margin-bottom:10px">สแกน QR เพื่อเปิดในมือถือ/อุปกรณ์อื่นที่อยู่ในเครือข่ายเดียวกัน (หรือเมื่อไฟล์ถูกอัปโหลดออนไลน์)</div>
+        <div class="qr-wrap"><div id="qrCanvas" class="qr-img"></div></div>
+        <div class="share-url-wrap mt-3">
+          <div class="share-url" id="shareUrl"></div>
+          <button class="btn btn-secondary btn-sm" id="btnCopyUrl">คัดลอก</button>
+        </div>
+      </div>
+
+      <div class="share-section">
+        <div class="share-section-title">📦 สร้าง Snapshot URL (ฝังข้อมูลในลิงก์)</div>
+        <div style="font-size:12.5px;color:var(--c-text-muted);margin-bottom:10px">สำหรับแชร์สแนปช็อตข้อมูลแบบอ่านอย่างเดียว (encode เป็น URL hash) — ผู้รับเปิดลิงก์แล้วกด "นำเข้า" เพื่อโหลดเข้า LocalStorage</div>
+        <button class="btn btn-primary btn-sm" id="btnGenSnapshot">สร้างลิงก์ Snapshot</button>
+        <div id="snapshotResult" class="mt-3 hide">
+          <div class="share-url-wrap"><div class="share-url" id="snapshotUrl"></div><button class="btn btn-secondary btn-sm" id="btnCopySnap">คัดลอก</button></div>
+          <div style="font-size:11.5px;color:var(--c-text-muted);margin-top:6px" id="snapshotInfo"></div>
+        </div>
+      </div>
+
+      <div class="share-section">
+        <div class="share-section-title">🌐 วิธี Deploy ให้เข้าถึงได้จากอุปกรณ์อื่น</div>
+        <div class="deploy-step">
+          <div class="deploy-step-num">1</div>
+          <div><strong>Google Drive (ง่ายที่สุด)</strong> — อัปโหลดไฟล์ HTML นี้เข้า Drive → คลิกขวา → "เปิดด้วย" → "Web Hosting" หรือใช้บริการเช่น <a href="https://drive.google.com" target="_blank">Drive</a> + <a href="https://drv.tw" target="_blank">drv.tw</a></div>
+        </div>
+        <div class="deploy-step">
+          <div class="deploy-step-num">2</div>
+          <div><strong>Netlify Drop (ฟรี / 1 นาที)</strong> — เปิด <a href="https://app.netlify.com/drop" target="_blank">netlify.com/drop</a> แล้วลากไฟล์ HTML ใส่ จะได้ URL ทันที</div>
+        </div>
+        <div class="deploy-step">
+          <div class="deploy-step-num">3</div>
+          <div><strong>GitHub Pages (ถาวร / ฟรี)</strong> — สร้าง repo ใหม่ใน <a href="https://github.com" target="_blank">GitHub</a> → อัปโหลดไฟล์ → Settings → Pages → Branch: main → ได้ URL ลักษณะ <code>username.github.io/repo</code></div>
+        </div>
+        <div class="deploy-step">
+          <div class="deploy-step-num">4</div>
+          <div><strong>SharePoint / OneDrive (สำหรับ ม.วลัยลักษณ์)</strong> — อัปโหลดไฟล์เข้า SharePoint ของสำนักวิชา → แชร์ลิงก์เป็น "ทุกคนในองค์กร" → กดเปิดได้จากทุกอุปกรณ์</div>
+        </div>
+        <div class="deploy-step" style="border-left-color:var(--c-purple)">
+          <div class="deploy-step-num" style="background:var(--c-purple)">!</div>
+          <div><strong>ข้อควรทราบ</strong> — ระบบนี้เก็บข้อมูลใน <code>LocalStorage</code> ของ "เบราว์เซอร์ของแต่ละเครื่อง" จึงเป็นการใช้งานแบบเฉพาะเครื่อง หากต้องการ <em>แชร์ข้อมูลร่วมกัน</em> ต้องเชื่อม Backend (เช่น Firebase / Supabase / Google Sheet API) — ใช้ปุ่ม "ส่งออก/นำเข้า JSON" หรือ Snapshot URL ด้านบนเพื่อ sync ข้อมูลข้ามเครื่อง</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close="modalShare">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileImport" style="display:none" accept="application/json">
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const STATUSES = [
+  {n:0, t:'ผู้ขอฯ ยังไม่ติดต่อขอรับ Folder', short:'ยังไม่ติดต่อ', cat:'pending'},
+  {n:1, t:'ผู้ขอฯ แจ้งความประสงค์ขอรับ Folder', short:'แจ้งขอ Folder', cat:'progress'},
+  {n:2, t:'เจ้าหน้าที่นำส่ง Folder แล้ว', short:'นำส่ง Folder', cat:'progress'},
+  {n:3, t:'ผู้ขอฯ อยู่ระหว่างเตรียมเอกสารและประเมิน (ส่วนที่ 1: เอกสารประกอบการสอน/เอกสารคำสอน • ส่วนที่ 2: เล่มประวัติผลงานทางวิชาการ)', short:'เตรียมเอกสาร', cat:'progress'},
+  {n:4, t:'คำขอฯ อยู่ระหว่างเข้าพิจารณา ณ การประชุมคณะกรรมการประจำสำนักวิชาฯ', short:'เข้าบอร์ดสำนัก', cat:'progress'},
+  {n:5, t:'ผู้ขอฯ นำส่งเอกสารไปยัง ทมอ. (เสร็จสิ้น)', short:'นำส่ง ทมอ.', cat:'progress'},
+  {n:6, t:'ผู้ขอฯ ได้รับการแต่งตั้ง', short:'ได้รับการแต่งตั้ง', cat:'done'},
+];
+
+// 7-step evaluation status — ส่วนที่ 1
+const EVAL_P1 = [
+  {n:1, t:'ผู้ขอฯ ยังไม่ดำเนินการ'},
+  {n:2, t:'ผู้ขอฯ เตรียมเอกสาร'},
+  {n:3, t:'อยู่ระหว่าง รองคณบดีตรวจสอบเบื้องต้น'},
+  {n:4, t:'ผ่านการตรวจสอบเบื้องต้น โดยรองคณบดี'},
+  {n:5, t:'ผู้ขอฯ นำส่งหนังสือเสนอคณะกรรมการประเมิน ทางระบบ DOMs'},
+  {n:6, t:'อยู่ระหว่าง คณะกรรมการประเมิน'},
+  {n:7, t:'ผ่านการประเมินโดย คณะกรรมการประเมิน เรียบร้อย'}
+];
+
+// 7-step evaluation status — ส่วนที่ 2
+const EVAL_P2 = [
+  {n:1, t:'ผู้ขอฯ ยังไม่ดำเนินการ'},
+  {n:2, t:'ผู้ขอฯ เตรียมเอกสาร'},
+  {n:3, t:'อยู่ระหว่าง หัวหน้าสถานวิจัยตรวจสอบเบื้องต้น'},
+  {n:4, t:'ผ่านการตรวจสอบเบื้องต้น โดยหัวหน้าสถานวิจัย'},
+  {n:5, t:'ผู้ขอฯ นำส่งหนังสือเสนอคณะกรรมการประเมิน ทางระบบ DOMs'},
+  {n:6, t:'อยู่ระหว่าง คณะกรรมการประเมิน'},
+  {n:7, t:'ผ่านการประเมินโดย คณะกรรมการประเมิน เรียบร้อย'}
+];
+
+function evalCat(n){return n>=7?'done':(n>=2?'progress':'pending')}
+const SEED_FACULTY = [{"title": "ศ.ดร.", "firstName": "ฮิเดยูกิ", "lastName": "มาจิมะ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ศ.ดร.", "firstName": "จิตรบรรจง", "lastName": "ตั้งปอง", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "วรวุฒิ", "lastName": "สมศักดิ์", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "ชลธิชา", "lastName": "รมยะสมิต", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "นุชจรี", "lastName": "จีนด้วง", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "มณฑล", "lastName": "เลิศคณาวนิชกุล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "มรกต", "lastName": "ชาตาธิคุณ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "มานิตย์", "lastName": "นุ้ยนุ่น", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "วรางคณา", "lastName": "จุ้งลก", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "อัปษร", "lastName": "สัตยาคม", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "รศ.ดร.", "firstName": "นิธิตา", "lastName": "ปิยอมรพันธุ์", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "รศ.ดร.", "firstName": "ยุวดี", "lastName": "วิทยพันธ์", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "รศ.ดร.", "firstName": "กิ่งกาญจน์", "lastName": "บรรลือพืช", "department": "ไม่ระบุ"}, {"title": "รศ.ดร.", "firstName": "ผานิตย์", "lastName": "คุ้มฮิ้น", "department": "ไม่ระบุ"}, {"title": "รศ.ดร.", "firstName": "อัจฉรา", "lastName": "ภูมี", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "กุลวดี", "lastName": "หนูหนอง", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "จิรารัตน์", "lastName": "สองสี", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ญาณิศา", "lastName": "รัตนพันธ์", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ดวงใจ", "lastName": "ผิวคำ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "นทีลักษณ์", "lastName": "กุลเทศ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "นันทวัน", "lastName": "วังเมือง", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "นุชพิชา", "lastName": "อินต๊ะขัน", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "นุรดีนา", "lastName": "จารง", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ปัทมาภรณ์", "lastName": "ขวัญแก้ว", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "พวงทิพย์", "lastName": "ภู่พงษ์", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "เพ็ญโฉม", "lastName": "จันทร์หวาน", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "มาลาตี", "lastName": "ตาเยะ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "รัชศักดิ์", "lastName": "บุญฮก", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "วิลาวัณย์", "lastName": "ผลาชุม", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "วิไลวรรณ", "lastName": "เซ่งโห้ย", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "เวชพิสิฐ", "lastName": "จันทร์มล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ศรุดา", "lastName": "คุระเอียด", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ศิริจรรย์", "lastName": "สันตจิตร", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ศิริรัตน์", "lastName": "สุรินทร์แก้ว", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "สืบตระกูล", "lastName": "วิเศษสมบัติ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "สุริยัน", "lastName": "สุขติ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "อรวรรณ", "lastName": "สาระกุล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "อามานร์", "lastName": "เทศอาเส็น", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "กฤษฎา", "lastName": "พฤกษผล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ทิวาพร", "lastName": "นวลแก้ว", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ธิตินัทธ์", "lastName": "ด้วงชาน", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "ปรีดา", "lastName": "โพธิ์ถาวร", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.ดร.", "firstName": "อโนมา", "lastName": "สันติวรกุล", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "ชฎาภา", "lastName": "รุ่งเรืองใบหยก", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "ชฎายุ", "lastName": "อุดม", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "นิชาภา", "lastName": "จันทร์ดี", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "ประภัสสร", "lastName": "เส้งสุ้น", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "พัชรินทร์", "lastName": "นิลมาท", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "วรรณิศา", "lastName": "คุ้มบ้าน", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "สลิลา", "lastName": "เศรษฐไกรกุล", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "สาลินี", "lastName": "ไชยกูล", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "คมกริบ", "lastName": "หลงละเลิง", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "จารุภา", "lastName": "เลขทิพย์", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "วันทนีย์", "lastName": "โยชน์ชัยสาร", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.ดร.", "firstName": "อรชุมา", "lastName": "เมืองสอน", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.", "firstName": "อิมรัน", "lastName": "สะมะแอ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.", "firstName": "อิศรา", "lastName": "ประจงไสย", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "ผศ.", "firstName": "กันต์ฤทัย", "lastName": "ตรีสิทธิเดช", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.", "firstName": "จิรพัฒน์", "lastName": "นาวารัตน์", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "ผศ.", "firstName": "สุพัตรา", "lastName": "ไชยบาล", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "จิราพร", "lastName": "เจริญพูล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "ฉัตรฤทัย", "lastName": "หมีไทย", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "ชุติมา", "lastName": "จั่นสกุล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "ณิชาพร", "lastName": "วงศ์สิโรจน์กุล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "วนัสนันท์", "lastName": "จุลหริก", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "วรรณนิษา", "lastName": "บุญไหล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "สุภสรางค์", "lastName": "สิริรัตนากุล", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "อริศรา", "lastName": "ภูวเจริญพงศ์", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "อุดม", "lastName": "เหลาอ่อน", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "Rahni", "lastName": "Hossain", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "ธวัชชัย", "lastName": "ลักเซ้ง", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "ปริญญา", "lastName": "ว่องไววณิชกุล", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "วลัยนิภา", "lastName": "หาพุทธา", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "สุมาตรา", "lastName": "สังข์เกื้อ", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "รุ่งนภา", "lastName": "อินทรักษ์", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์ ดร.", "firstName": "กมลชนก", "lastName": "ชูยัง", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "กรหยก", "lastName": "คำดี", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์ ดร.", "firstName": "ชญานีย์", "lastName": "หนูศักดิ์", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "ปานชนม์", "lastName": "โชคประสิทธิ์ ใจยืน", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "ฟิตรี", "lastName": "หะยีอาแวมะ", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "รสธร", "lastName": "สุนทรัช", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "รุชดา", "lastName": "ศรีอาหมัด", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "ศิรินทร์ญา", "lastName": "สิทธิรักษ์", "department": "ไม่ระบุ"}, {"title": "อาจารย์ ดร.", "firstName": "สงบ", "lastName": "หลักแหล่ง", "department": "ไม่ระบุ"}, {"title": "อาจารย์", "firstName": "วฤนดา", "lastName": "พรหมโชติ", "department": "สาขาวิชาเทคนิคการแพทย์"}, {"title": "อาจารย์", "firstName": "กรกนก", "lastName": "ขูทก", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์", "firstName": "ฉัตรดาว", "lastName": "เสพย์ธรรม", "department": "สาขาวิชากายภาพบำบัด"}, {"title": "อาจารย์", "firstName": "พัชราวดี", "lastName": "ศรีรักษ์", "department": "สาขาวิชากายภาพบำบัด"}];
+
+// ============ STORAGE ============
+const KEY_APP='sahwu_applicants_v1';
+const KEY_FAC='sahwu_faculty_v1';
+const KEY_INIT='sahwu_initialized_v1';
+
+let applicants = JSON.parse(localStorage.getItem(KEY_APP) || '[]');
+let faculty = JSON.parse(localStorage.getItem(KEY_FAC) || '[]');
+
+if(!localStorage.getItem(KEY_INIT)){
+  faculty = SEED_FACULTY.map((f,i)=>({id:'F'+(i+1).toString().padStart(3,'0'),...f}));
+  saveFaculty();
+  localStorage.setItem(KEY_INIT,'1');
+}
+
+function saveApp(){localStorage.setItem(KEY_APP,JSON.stringify(applicants))}
+function saveFaculty(){localStorage.setItem(KEY_FAC,JSON.stringify(faculty))}
+
+// ============ HELPERS ============
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const fmtDate = d => d ? new Date(d).toLocaleDateString('th-TH-u-ca-buddhist',{year:'numeric',month:'short',day:'numeric'}) : '-';
+const uid = () => 'A'+Date.now().toString(36)+Math.random().toString(36).slice(2,5).toUpperCase();
+
+function toast(msg, type='success'){
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+function openModal(id){$('#'+id).classList.add('show')}
+function closeModal(id){$('#'+id).classList.remove('show')}
+$$('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+$$('.modal-bg').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show')});
+
+function statusCategory(n){return STATUSES[n].cat}
+function statusBadge(n){
+  const s = STATUSES[n];
+  const cls = s.cat==='done'?'badge-green':s.cat==='progress'?'badge-amber':'badge-grey';
+  return `<span class="badge ${cls}"><span class="dot" style="background:currentColor"></span>${s.short}</span>`;
+}
+function groupBadge(g){return `<span class="${g==1?'grp-1':'grp-2'}">กลุ่ม ${g}</span>`}
+
+function renderMiniPipeline(current){
+  let html = '<div class="mini-pipeline">';
+  for(let i=0;i<7;i++){
+    const cls = i<current?'done':(i==current?'current':'');
+    html += `<span class="mini-pipeline-dot ${cls}" title="${STATUSES[i].short}">${i}</span>`;
+    if(i<6) html += `<span class="line ${i<current?'done':''}"></span>`;
+  }
+  return html+'</div>';
+}
+
+function getCurrentBudgetYear(){
+  const d = new Date(); const y = d.getFullYear() + 543;
+  return d.getMonth() >= 9 ? y+1 : y;
+}
+
+function fiscalYears(){
+  const set = new Set([getCurrentBudgetYear()]);
+  applicants.forEach(a => set.add(parseInt(a.yearRecord)));
+  return [...set].filter(Boolean).sort((a,b)=>b-a);
+}
+
+// ============ TAB SWITCH ============
+$$('.nav-item[data-tab]').forEach(b=>{
+  b.onclick = ()=>{
+    $$('.nav-item[data-tab]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    $$('.tab-content').forEach(t=>t.classList.add('hide'));
+    $('#tab-'+b.dataset.tab).classList.remove('hide');
+    if(b.dataset.tab==='report') renderReport();
+    if(b.dataset.tab==='faculty') renderFaculty();
+  };
+});
+
+// ============ APPLICANTS RENDER ============
+function buildYearSelect(sel, includeAll=true){
+  const years = fiscalYears();
+  const cur = sel.value;
+  sel.innerHTML = (includeAll?'<option value="all">ทั้งหมด</option>':'') + years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
+  if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur;
+  else sel.value = includeAll ? String(getCurrentBudgetYear()) : String(years[0] || getCurrentBudgetYear());
+}
+
+function getFiltered(){
+  const y = $('#fltYear').value;
+  const g = $('#fltGroup').value;
+  const s = $('#fltStatus').value;
+  const q = $('#fltSearch').value.trim().toLowerCase();
+  return applicants.filter(a=>{
+    if(y!=='all' && String(a.yearRecord)!==y) return false;
+    if(g!=='all' && String(a.group)!==g) return false;
+    if(s!=='all' && statusCategory(a.status)!==s) return false;
+    if(q){
+      const txt = `${a.title||''} ${a.firstName||''} ${a.lastName||''} ${a.dept||''}`.toLowerCase();
+      if(!txt.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function summarize(list){
+  const t = list.length, d = list.filter(a=>statusCategory(a.status)==='done').length;
+  const p = list.filter(a=>statusCategory(a.status)==='progress').length;
+  const n = list.filter(a=>statusCategory(a.status)==='pending').length;
+  const pct = (x)=> t? Math.round(x*100/t):0;
+  return {t,d,p,n,dPct:pct(d),pPct:pct(p),nPct:pct(n)};
+}
+
+function renderStats(){
+  const list = getFiltered();
+  const g1 = list.filter(a=>String(a.group)==='1');
+  const g2 = list.filter(a=>String(a.group)==='2');
+  const s1 = summarize(g1), s2 = summarize(g2);
+  const tot = summarize(list);
+
+  const card = (lbl, v, sub, cls='') => `
+    <div class="stat-card ${cls}">
+      <div class="stat-label">${lbl}</div>
+      <div class="stat-value">${v}</div>
+      <div class="stat-pct">${sub}</div>
+    </div>`;
+
+  $('#g1Stats').innerHTML = [
+    card('จำนวนผู้เข้าเกณฑ์', s1.t+' ราย', 'ทั้งหมดในกลุ่มที่ 1','purple'),
+    card('ดำเนินการเรียบร้อย', s1.d, `<strong>${s1.dPct}%</strong> ของกลุ่มที่ 1`, 'green'),
+    card('อยู่ระหว่างดำเนินการ', s1.p, `<strong>${s1.pPct}%</strong> ของกลุ่มที่ 1`, 'amber'),
+    card('ยังไม่ดำเนินการ', s1.n, `<strong>${s1.nPct}%</strong> ของกลุ่มที่ 1`, 'red')
+  ].join('');
+
+  $('#g2Stats').innerHTML = [
+    card('จำนวนผู้ประสงค์', s2.t+' ราย', 'ทั้งหมดในกลุ่มที่ 2','purple'),
+    card('ดำเนินการเรียบร้อย', s2.d, `<strong>${s2.dPct}%</strong> ของกลุ่มที่ 2`, 'green'),
+    card('อยู่ระหว่างดำเนินการ', s2.p, `<strong>${s2.pPct}%</strong> ของกลุ่มที่ 2`, 'amber'),
+    card('ยังไม่ดำเนินการ', s2.n, `<strong>${s2.nPct}%</strong> ของกลุ่มที่ 2`, 'red')
+  ].join('');
+
+  $('#totalApplicants').textContent = tot.t;
+  $('#tDone').textContent = tot.d;
+  $('#tProg').textContent = tot.p;
+  $('#tPend').textContent = tot.n;
+}
+
+function renderApplicantList(){
+  const list = getFiltered();
+  const tb = $('#tbodyApplicants');
+  if(!list.length){
+    tb.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">📋</div><div>ไม่พบข้อมูล — ลองปรับตัวกรอง หรือกด "เพิ่มผู้ยื่นขอ"</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = list.map((a,i)=>`
+      <tr>
+        <td class="col-num">${i+1}</td>
+        <td><strong>${a.title||''} ${a.firstName||''} ${a.lastName||''}</strong>${a.dept?`<div style="font-size:11.5px;color:var(--c-text-muted)">${a.dept}</div>`:''}</td>
+        <td>${groupBadge(a.group)}</td>
+        <td><span class="badge badge-purple">${a.target||'-'}</span></td>
+        <td>${a.yearRecord||'-'}</td>
+        <td>${renderMiniPipeline(a.status)}</td>
+        <td>${statusBadge(a.status)}</td>
+        <td class="col-actions">
+          <button class="btn-icon" title="ดูรายละเอียด" onclick="viewApp('${a.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="btn-icon" title="แก้ไข" onclick="editApp('${a.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+          <button class="btn-icon danger" title="ลบ" onclick="delApp('${a.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </td>
+      </tr>`).join('');
+  }
+  $('#listCount').textContent = `แสดง ${list.length} จาก ${applicants.length} รายการ`;
+  $('#navBadgeApplicants').textContent = applicants.length;
+}
+
+function refreshApplicantsTab(){
+  buildYearSelect($('#fltYear'));
+  renderStats();
+  renderApplicantList();
+}
+
+// Filters
+['fltYear','fltGroup','fltStatus'].forEach(id=>$('#'+id).onchange = ()=>{renderStats();renderApplicantList()});
+$('#fltSearch').oninput = ()=>{renderApplicantList()};
+$('#btnResetFilter').onclick = ()=>{
+  $('#fltYear').value = String(getCurrentBudgetYear());
+  $('#fltGroup').value='all';
+  $('#fltStatus').value='all';
+  $('#fltSearch').value='';
+  renderStats();renderApplicantList();
+};
+
+// ============ APPLICANT CRUD ============
+function buildStatusOptions(current=0){
+  $('#statusOptions').innerHTML = STATUSES.map(s=>`
+    <label class="status-opt ${s.n==current?'sel':''}" data-n="${s.n}">
+      <input type="radio" name="appStatus" value="${s.n}" ${s.n==current?'checked':''} style="display:none">
+      <span class="status-opt-num">${s.n}</span>
+      <span class="status-opt-txt">${s.t}</span>
+    </label>
+  `).join('');
+  $$('#statusOptions .status-opt').forEach(el=>{
+    el.onclick = ()=>{
+      $$('#statusOptions .status-opt').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      el.querySelector('input').checked = true;
+    };
+  });
+}
+
+function buildEvalOptions(containerId, list, name, current=1){
+  const c = $('#'+containerId);
+  c.innerHTML = list.map(s=>`
+    <label class="eval-opt ${s.n==current?'sel':''}">
+      <input type="radio" name="${name}" value="${s.n}" ${s.n==current?'checked':''} style="display:none">
+      <span class="eval-opt-num">${s.n}</span>
+      <span>${s.t}</span>
+    </label>
+  `).join('');
+  c.querySelectorAll('.eval-opt').forEach(el=>{
+    el.onclick = ()=>{
+      c.querySelectorAll('.eval-opt').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      el.querySelector('input').checked = true;
+    };
+  });
+}
+
+function buildFacultySelect(){
+  const sel = $('#appFacultySelect');
+  sel.innerHTML = '<option value="">— กรอกเอง —</option>' +
+    faculty.slice().sort((a,b)=>(a.firstName||'').localeCompare(b.firstName||'','th'))
+      .map((f,i)=>`<option value="${f.id}">${f.title} ${f.firstName} ${f.lastName} ${f.department&&f.department!=='ไม่ระบุ'?'• '+f.department:''}</option>`).join('');
+  sel.onchange = ()=>{
+    const f = faculty.find(x=>x.id===sel.value);
+    if(f){
+      $('#appTitle').value = f.title || '';
+      $('#appFirst').value = f.firstName || '';
+      $('#appLast').value = f.lastName || '';
+      $('#appDept').value = f.department && f.department!=='ไม่ระบุ' ? f.department : '';
+    }
+  };
+}
+
+function loadApplicantToForm(a){
+  $('#appTitle').value = a.title || '';
+  $('#appFacultySelect').value = '';
+  $('#appFirst').value = a.firstName || '';
+  $('#appLast').value = a.lastName || '';
+  $('#appDept').value = a.dept || '';
+  $('#appTarget').value = a.target || '';
+  $('#appGroup').value = a.group || '1';
+  $('#appYearRecord').value = a.yearRecord || getCurrentBudgetYear();
+  $('#appYearWish').value = a.yearWish || '';
+  $('#appYearDue').value = a.yearDue || '';
+  // Folder
+  $('#appFolderLink').value = a.folderLink || '';
+  $('#appFolderRequest').value = a.folderReq || '';
+  $('#appFolderDeliver').value = a.folderDel || '';
+  // Part 1
+  const p1 = a.part1 || {};
+  $('#appP1DocTeaching').checked = !!p1.docTeaching;
+  $('#appP1DocLecture').checked = !!p1.docLecture;
+  $('#appP1AvNumber').value = p1.avNumber || '';
+  $('#appP1PassDate').value = p1.passDate || '';
+  $('#appP1Chairman').value = p1.chairman || '';
+  $('#appP1Note').value = p1.note || '';
+  buildEvalOptions('p1StatusOptions', EVAL_P1, 'p1Status', p1.status || 1);
+  // Part 2
+  const p2 = a.part2 || {};
+  $('#appP2TypeAsst').checked = !!p2.typeAsst;
+  $('#appP2TypeAssoc').checked = !!p2.typeAssoc;
+  $('#appP2TypeProf').checked = !!p2.typeProf;
+  // Load prof method
+  const pm = p2.profMethod || '';
+  $$('input[name="profMethod"]').forEach(r=>{ r.checked = (r.value === pm); });
+  $$('.method-option').forEach(o=>o.classList.toggle('sel', o.dataset.m === pm));
+  $('#profMethodWrap').classList.toggle('hide', !p2.typeProf);
+  $('#appP2AvNumber').value = p2.avNumber || '';
+  $('#appP2PassDate').value = p2.passDate || '';
+  $('#appP2Chairman').value = p2.chairman || '';
+  $('#appP2Note').value = p2.note || '';
+  buildEvalOptions('p2StatusOptions', EVAL_P2, 'p2Status', p2.status || 1);
+  // Board meeting
+  const bm = a.board || {};
+  $('#appBoardRound').value = bm.round || '';
+  $('#appBoardDate').value = bm.date || '';
+  $('#appBoardNote').value = bm.note || '';
+  // Tmo
+  const tm = a.tmo || {};
+  $('#appTmoDate').value = tm.date || '';
+  $('#appTmoAvNumber').value = tm.avNumber || '';
+  $('#appTmoNote').value = tm.note || '';
+  // Appointment
+  const ap = a.appoint || {};
+  $('#appAppointDate').value = ap.date || '';
+  $('#appAppointDocNumber').value = ap.docNumber || '';
+  $('#appAppointFileLink').value = ap.fileLink || '';
+  $('#appAppointNote').value = ap.note || '';
+  // Note
+  $('#appNote').value = a.note || '';
+  buildStatusOptions(a.status||0);
+}
+
+window.editApp = function(id){
+  const a = applicants.find(x=>x.id===id); if(!a) return;
+  $('#modAppTitle').textContent = 'แก้ไขผู้ยื่นขอตำแหน่ง';
+  $('#appId').value = a.id;
+  buildFacultySelect();
+  loadApplicantToForm(a);
+  openModal('modalApplicant');
+};
+
+$('#btnAddApplicant').onclick = ()=>{
+  $('#modAppTitle').textContent = 'เพิ่มผู้ยื่นขอตำแหน่ง';
+  $('#formApplicant').reset();
+  $('#appId').value = '';
+  buildFacultySelect();
+  loadApplicantToForm({yearRecord:getCurrentBudgetYear(), group:'1', status:0, part1:{status:1}, part2:{status:1}});
+  openModal('modalApplicant');
+};
+
+$('#btnSaveApplicant').onclick = ()=>{
+  const f = $('#formApplicant');
+  if(!f.checkValidity()){ f.reportValidity(); return; }
+  const status = +($$('#statusOptions input:checked')[0]?.value || 0);
+  const p1Status = +($$('#p1StatusOptions input:checked')[0]?.value || 1);
+  const p2Status = +($$('#p2StatusOptions input:checked')[0]?.value || 1);
+  const data = {
+    title:$('#appTitle').value, firstName:$('#appFirst').value.trim(), lastName:$('#appLast').value.trim(),
+    dept:$('#appDept').value.trim(), target:$('#appTarget').value, group:$('#appGroup').value,
+    yearRecord:+$('#appYearRecord').value, yearWish:+$('#appYearWish').value||null, yearDue:+$('#appYearDue').value||null,
+    folderLink:$('#appFolderLink').value.trim(),
+    folderReq:$('#appFolderRequest').value, folderDel:$('#appFolderDeliver').value,
+    part1:{
+      docTeaching:$('#appP1DocTeaching').checked, docLecture:$('#appP1DocLecture').checked,
+      status:p1Status, avNumber:$('#appP1AvNumber').value.trim(),
+      passDate:$('#appP1PassDate').value, chairman:$('#appP1Chairman').value.trim(),
+      note:$('#appP1Note').value.trim()
+    },
+    part2:{
+      typeAsst:$('#appP2TypeAsst').checked, typeAssoc:$('#appP2TypeAssoc').checked, typeProf:$('#appP2TypeProf').checked,
+      profMethod: ($$('input[name="profMethod"]:checked')[0]?.value || ''),
+      status:p2Status, avNumber:$('#appP2AvNumber').value.trim(),
+      passDate:$('#appP2PassDate').value, chairman:$('#appP2Chairman').value.trim(),
+      note:$('#appP2Note').value.trim()
+    },
+    board:{round:$('#appBoardRound').value.trim(), date:$('#appBoardDate').value, note:$('#appBoardNote').value.trim()},
+    tmo:{date:$('#appTmoDate').value, avNumber:$('#appTmoAvNumber').value.trim(), note:$('#appTmoNote').value.trim()},
+    appoint:{date:$('#appAppointDate').value, docNumber:$('#appAppointDocNumber').value.trim(), fileLink:$('#appAppointFileLink').value.trim(), note:$('#appAppointNote').value.trim()},
+    status, note:$('#appNote').value.trim(), updatedAt:new Date().toISOString()
+  };
+  const id = $('#appId').value;
+  if(id){
+    const i = applicants.findIndex(x=>x.id===id);
+    applicants[i] = {...applicants[i], ...data};
+    toast('อัปเดตข้อมูลเรียบร้อย','success');
+  } else {
+    applicants.push({id:uid(), createdAt:new Date().toISOString(), ...data});
+    toast('เพิ่มผู้ยื่นขอเรียบร้อย','success');
+  }
+  saveApp();
+  closeModal('modalApplicant');
+  refreshApplicantsTab();
+};
+
+window.delApp = function(id){
+  const a = applicants.find(x=>x.id===id); if(!a) return;
+  $('#confirmMsg').innerHTML = `คุณต้องการลบ <strong>${a.title} ${a.firstName} ${a.lastName}</strong> ใช่หรือไม่?<br><span class="text-muted" style="font-size:12px">การกระทำนี้ไม่สามารถย้อนกลับได้</span>`;
+  $('#btnConfirmYes').onclick = ()=>{
+    applicants = applicants.filter(x=>x.id!==id);
+    saveApp(); closeModal('modalConfirm'); refreshApplicantsTab();
+    toast('ลบข้อมูลแล้ว','success');
+  };
+  openModal('modalConfirm');
+};
+
+function evalPill(n, list){
+  const obj = list.find(s=>s.n===n) || list[0];
+  const c = evalCat(n);
+  const cls = c==='done'?'done':(c==='progress'?'progress':'');
+  return `<span class="eval-pill ${cls}"><strong>${n}</strong> ${obj.t}</span>`;
+}
+
+window.viewApp = function(id){
+  const a = applicants.find(x=>x.id===id); if(!a) return;
+  const di = (k,v) => `<div class="detail-item"><div class="detail-key">${k}</div><div class="detail-val">${v||'<span style="color:#bbb">—</span>'}</div></div>`;
+  const link = (url) => url ? `<a href="${url}" target="_blank" rel="noopener">${url.length>50?url.slice(0,50)+'…':url}</a>` : '';
+
+  let html = '';
+  // Header summary
+  html += `<div style="background:linear-gradient(135deg,var(--c-orange-light),var(--c-purple-light));border-radius:14px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--c-orange),var(--c-purple));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">${(a.firstName||'?').charAt(0)}</div>
+    <div style="flex:1;min-width:200px">
+      <div style="font-size:17px;font-weight:700">${a.title||''} ${a.firstName||''} ${a.lastName||''}</div>
+      <div style="font-size:12.5px;color:var(--c-text-muted);margin-top:2px">${a.dept||''} • ขอตำแหน่ง <strong>${a.target||'-'}</strong> • ${groupBadge(a.group)} • ปี ${a.yearRecord}</div>
+    </div>
+    ${statusBadge(a.status)}
+  </div>`;
+
+  // Pipeline
+  html += `<div class="detail-section"><div class="detail-section-title">ความคืบหน้าโดยรวม (0–6)</div>`;
+  html += `<div class="pipeline">`;
+  for(let i=0;i<7;i++){
+    const cls = i<a.status?'done':(i==a.status?'current':'');
+    html += `<div class="pipeline-step ${cls}"><div class="pipeline-circle">${i}</div><div class="pipeline-label">${STATUSES[i].short}</div></div>`;
+  }
+  html += `</div></div>`;
+
+  // ข้อมูลส่วนตัว
+  html += `<div class="detail-section"><div class="detail-section-title">ข้อมูลผู้ยื่นขอ</div><div class="detail-grid">`;
+  html += di('คำนำหน้า', a.title);
+  html += di('ชื่อ-สกุล', `${a.firstName||''} ${a.lastName||''}`);
+  html += di('สาขาวิชา', a.dept);
+  html += di('ตำแหน่งที่ขอ', a.target);
+  html += di('กลุ่ม', `กลุ่มที่ ${a.group} — ${a.group==1?'เข้าเกณฑ์ต้องยื่นขอ':'ประสงค์ยื่นขอ'}`);
+  html += di('บันทึกข้อมูล ณ ปีงบประมาณ', a.yearRecord);
+  html += di('ปีที่ประสงค์ยื่นขอฯ', a.yearWish);
+  html += di('ปีที่ถึงเกณฑ์ยื่นขอฯ', a.yearDue);
+  html += `</div></div>`;
+
+  // Folder
+  html += `<div class="sec-card sec-orange"><div class="sec-title">📁 Folder เอกสาร</div><div class="detail-grid">`;
+  html += di('ลิงก์โฟลเดอร์', link(a.folderLink));
+  html += di('วันที่ผู้ขอฯ แจ้งรับ Folder', fmtDate(a.folderReq));
+  html += di('วันที่เจ้าหน้าที่นำส่ง Folder', fmtDate(a.folderDel));
+  html += `</div></div>`;
+
+  // ส่วนที่ 1
+  const p1 = a.part1 || {};
+  const p1docs = [];
+  if(p1.docTeaching) p1docs.push('เอกสารประกอบการสอน (ผศ.)');
+  if(p1.docLecture) p1docs.push('เอกสารคำสอน (รศ.)');
+  html += `<div class="sec-card sec-blue"><div class="sec-title">📘 ส่วนที่ 1: เอกสารประกอบการสอน / เอกสารคำสอน</div>`;
+  html += `<div style="margin-bottom:10px"><span class="detail-key">สถานะการประเมินผลการสอน:</span><div style="margin-top:6px">${evalPill(p1.status||1, EVAL_P1)}</div></div>`;
+  html += `<div class="detail-grid">`;
+  html += di('เอกสารที่ใช้ประเมิน', p1docs.length?p1docs.join(', '):'-');
+  html += di('เลขที่หนังสือ อว.', p1.avNumber);
+  html += di('วันที่ผ่านการประเมิน', fmtDate(p1.passDate));
+  html += di('ประธานกรรมการผู้ประเมิน', p1.chairman);
+  html += `</div>`;
+  if(p1.note) html += `<div style="margin-top:8px;font-size:13px;background:#fff;padding:9px 12px;border-radius:8px;color:#0c4a8a"><strong>หมายเหตุ:</strong> ${p1.note}</div>`;
+  html += `</div>`;
+
+  // ส่วนที่ 2
+  const p2 = a.part2 || {};
+  const p2types = [];
+  if(p2.typeAsst) p2types.push('ผศ. (2 เรื่อง คุณภาพระดับ B)');
+  if(p2.typeAssoc) p2types.push('รศ. (3 เรื่อง: A 2 + B 1)');
+  if(p2.typeProf){
+    const methodLabels = {'1':'วิธีที่ 1: A 5 เรื่อง (FA/CA ทั้งหมด) + หนังสือ/ตำรา 1 เล่ม','2-1':'วิธีที่ 2 (1): A+ 2 เรื่อง + A 3 เรื่อง','2-3':'วิธีที่ 2 (3): A 10 เรื่อง (≥6 FA/CA)'};
+    p2types.push('ศ.' + (p2.profMethod ? ` — ${methodLabels[p2.profMethod]||p2.profMethod}` : ''));
+  }
+  html += `<div class="sec-card sec-orange"><div class="sec-title">📗 ส่วนที่ 2: เล่มประวัติผลงานทางวิชาการ</div>`;
+  html += `<div style="margin-bottom:10px"><span class="detail-key">สถานะการประเมินเล่มประวัติผลงาน:</span><div style="margin-top:6px">${evalPill(p2.status||1, EVAL_P2)}</div></div>`;
+  html += `<div class="detail-grid">`;
+  html += di('ประเภทผลงานวิจัย', p2types.length?p2types.join(', '):'-');
+  html += di('เลขที่หนังสือ อว.', p2.avNumber);
+  html += di('วันที่ผ่านการประเมิน', fmtDate(p2.passDate));
+  html += di('ประธานกรรมการผู้ประเมิน', p2.chairman);
+  html += `</div>`;
+  if(p2.note) html += `<div style="margin-top:8px;font-size:13px;background:#fff;padding:9px 12px;border-radius:8px;color:#a64a0c"><strong>หมายเหตุ:</strong> ${p2.note}</div>`;
+  html += `</div>`;
+
+  // Board
+  const bm = a.board || {};
+  if(bm.round || bm.date || bm.note){
+    html += `<div class="sec-card sec-green"><div class="sec-title">🗓️ การประชุมคณะกรรมการประจำสำนักวิชา</div><div class="detail-grid">`;
+    html += di('ประชุมครั้งที่', bm.round);
+    html += di('วันที่ประชุม', fmtDate(bm.date));
+    html += `</div>`;
+    if(bm.note) html += `<div style="margin-top:8px;font-size:13px;background:#fff;padding:9px 12px;border-radius:8px;color:#15803d"><strong>หมายเหตุ:</strong> ${bm.note}</div>`;
+    html += `</div>`;
+  }
+
+  // Tmo
+  const tm = a.tmo || {};
+  if(tm.date || tm.avNumber || tm.note){
+    html += `<div class="sec-card sec-purple"><div class="sec-title">📤 นำส่งเอกสารไปยัง ทมอ.</div><div class="detail-grid">`;
+    html += di('วันที่นำส่ง', fmtDate(tm.date));
+    html += di('เลขที่หนังสือ (อว.)', tm.avNumber);
+    html += `</div>`;
+    if(tm.note) html += `<div style="margin-top:8px;font-size:13px;background:#fff;padding:9px 12px;border-radius:8px;color:#5d4280"><strong>หมายเหตุ:</strong> ${tm.note}</div>`;
+    html += `</div>`;
+  }
+
+  // Appointment
+  const ap = a.appoint || {};
+  if(ap.date || ap.docNumber || ap.fileLink || ap.note){
+    html += `<div class="sec-card sec-navy"><div class="sec-title">🏆 ได้รับการแต่งตั้ง</div><div class="detail-grid">`;
+    html += di('วันที่แต่งตั้ง', fmtDate(ap.date));
+    html += di('เลขที่หนังสือแต่งตั้ง', ap.docNumber);
+    html += `</div>`;
+    if(ap.fileLink) html += `<div style="margin-top:8px"><span class="detail-key">ไฟล์เอกสารการแต่งตั้ง:</span><div class="detail-val" style="margin-top:3px">${ap.fileLink.startsWith('http')?link(ap.fileLink):ap.fileLink}</div></div>`;
+    if(ap.note) html += `<div style="margin-top:8px;font-size:13px;background:#fff;padding:9px 12px;border-radius:8px;color:#1e3a8a"><strong>หมายเหตุ:</strong> ${ap.note}</div>`;
+    html += `</div>`;
+  }
+
+  if(a.note){html += `<div class="detail-section"><div class="detail-section-title">หมายเหตุภาพรวม</div><div style="background:#fafaf5;padding:10px 12px;border-radius:9px;border-left:3px solid var(--c-purple);font-size:13.5px;white-space:pre-wrap">${a.note}</div></div>`;}
+
+  $('#detailBody').innerHTML = html;
+  $('#btnEditFromDetail').onclick = ()=>{closeModal('modalDetail');editApp(id)};
+  openModal('modalDetail');
+};
+
+// ============ FACULTY ============
+function renderFaculty(){
+  // Build filter selects
+  const titles = [...new Set(faculty.map(f=>f.title))].sort();
+  const depts = [...new Set(faculty.map(f=>f.department).filter(Boolean))].sort();
+  const ftSel = $('#fltFacTitle'), fdSel = $('#fltFacDept');
+  const tCur = ftSel.value, dCur = fdSel.value;
+  ftSel.innerHTML = '<option value="all">ทุกตำแหน่ง</option>' + titles.map(t=>`<option value="${t}">${t}</option>`).join('');
+  fdSel.innerHTML = '<option value="all">ทุกสาขา</option>' + depts.map(d=>`<option value="${d}">${d}</option>`).join('');
+  if(tCur) ftSel.value = tCur;
+  if(dCur) fdSel.value = dCur;
+
+  const t = ftSel.value, d = fdSel.value, q = $('#fltFacSearch').value.trim().toLowerCase();
+  let list = faculty.filter(f=>{
+    if(t!=='all' && f.title!==t) return false;
+    if(d!=='all' && f.department!==d) return false;
+    if(q && !`${f.title} ${f.firstName} ${f.lastName} ${f.department}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  // Stats
+  const counts = {};
+  faculty.forEach(f=>{counts[f.title] = (counts[f.title]||0)+1});
+  const order = ['ศ.ดร.','ศ.','รศ.ดร.','รศ.','ผศ.ดร.','ผศ.','อาจารย์ ดร.','อาจารย์'];
+  const ordered = order.filter(t=>counts[t]).map(t=>({t,c:counts[t]}));
+  const totalFac = faculty.length;
+  $('#facStats').innerHTML = [
+    `<div class="stat-card purple"><div class="stat-label">คณาจารย์ทั้งหมด</div><div class="stat-value">${totalFac}</div><div class="stat-pct"><strong>100%</strong> • ${totalFac} คน</div></div>`,
+    ...ordered.map(({t,c})=>{
+      const pct = totalFac ? (c*100/totalFac) : 0;
+      return `<div class="stat-card"><div class="stat-label">${t}</div><div class="stat-value">${c}</div><div class="stat-pct"><strong>${pct.toFixed(1)}%</strong> • ของอาจารย์ทั้งหมด</div></div>`;
+    })
+  ].join('');
+
+  const tb = $('#tbodyFaculty');
+  if(!list.length){
+    tb.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-icon">👥</div><div>ไม่พบข้อมูล</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = list.map((f,i)=>{
+      const due = computeNextDue(f);
+      const dueBadge = due.date ? renderDueBadge(due) : '<span class="text-muted" style="font-size:12px">-</span>';
+      const upd = f.updatedAt ? new Date(f.updatedAt) : null;
+      const updStr = upd ? upd.toLocaleString('th-TH-u-ca-buddhist',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '-';
+      return `
+      <tr>
+        <td class="col-num">${i+1}</td>
+        <td><span class="badge badge-purple">${f.title}</span></td>
+        <td><strong>${f.firstName} ${f.lastName}</strong></td>
+        <td>${f.department||'-'}</td>
+        <td><span style="font-size:12.5px">${f.contract||'-'}${f.contract==='อื่น ๆ' && f.contractNote ? ` <span style="color:var(--c-text-muted)">(${f.contractNote})</span>` : ''}</span></td>
+        <td><span style="font-size:12.5px">${fmtDate(f.startDate)}</span></td>
+        <td>${dueBadge}<div style="font-size:11px;color:var(--c-text-muted);margin-top:2px">${due.rule||''}</div></td>
+        <td><span style="font-size:11.5px;color:var(--c-text-muted)">${updStr}</span></td>
+        <td class="col-actions">
+          <button class="btn-icon" title="แก้ไข" onclick="editFac('${f.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+          <button class="btn-icon danger" title="ลบ" onclick="delFac('${f.id}')"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  $('#facCount').textContent = `แสดง ${list.length} จาก ${faculty.length} รายการ`;
+  $('#navBadgeFaculty').textContent = faculty.length;
+}
+['fltFacTitle','fltFacDept'].forEach(id=>$('#'+id).onchange = renderFaculty);
+$('#fltFacSearch').oninput = renderFaculty;
+
+$('#btnAddFaculty').onclick = ()=>{
+  $('#modFacTitle').textContent = 'เพิ่มอาจารย์';
+  $('#formFaculty').reset();
+  $('#facId').value = '';
+  $('#facNextDueDate').value = '';
+  $('#facContractNoteWrap').classList.add('hide');
+  updateFacDuePreview();
+  openModal('modalFaculty');
+};
+window.editFac = function(id){
+  const f = faculty.find(x=>x.id===id); if(!f) return;
+  $('#modFacTitle').textContent = 'แก้ไขอาจารย์';
+  $('#facId').value = f.id;
+  $('#facTitle').value = f.title;
+  $('#facFirst').value = f.firstName;
+  $('#facLast').value = f.lastName;
+  $('#facDept').value = f.department || 'ไม่ระบุ';
+  $('#facContract').value = f.contract || '';
+  $('#facContractNote').value = f.contractNote || '';
+  $('#facContractNoteWrap').classList.toggle('hide', $('#facContract').value !== 'อื่น ๆ');
+  $('#facStartDate').value = f.startDate || '';
+  $('#facLastAppointDate').value = f.lastAppointDate || '';
+  $('#facExtensions').value = f.extensions || '0';
+  updateFacDuePreview();
+  openModal('modalFaculty');
+};
+$('#btnSaveFaculty').onclick = ()=>{
+  const fr = $('#formFaculty');
+  if(!fr.checkValidity()){fr.reportValidity();return}
+  const data = {
+    title:$('#facTitle').value, firstName:$('#facFirst').value.trim(),
+    lastName:$('#facLast').value.trim(), department:$('#facDept').value,
+    contract:$('#facContract').value, contractNote:$('#facContractNote').value.trim(), startDate:$('#facStartDate').value,
+    lastAppointDate:$('#facLastAppointDate').value, extensions:$('#facExtensions').value,
+    updatedAt: new Date().toISOString()
+  };
+  const id = $('#facId').value;
+  if(id){
+    const i = faculty.findIndex(x=>x.id===id);
+    faculty[i] = {...faculty[i], ...data};
+    toast('อัปเดตข้อมูลอาจารย์','success');
+  } else {
+    faculty.push({id:'F'+Date.now().toString(36).toUpperCase(),...data});
+    toast('เพิ่มอาจารย์เรียบร้อย','success');
+  }
+  saveFaculty();
+  closeModal('modalFaculty');
+  renderFaculty();
+};
+window.delFac = function(id){
+  const f = faculty.find(x=>x.id===id); if(!f) return;
+  $('#confirmMsg').innerHTML = `คุณต้องการลบ <strong>${f.title} ${f.firstName} ${f.lastName}</strong> ใช่หรือไม่?`;
+  $('#btnConfirmYes').onclick = ()=>{
+    faculty = faculty.filter(x=>x.id!==id);
+    saveFaculty(); closeModal('modalConfirm'); renderFaculty();
+    toast('ลบข้อมูลแล้ว','success');
+  };
+  openModal('modalConfirm');
+};
+
+// ============ REPORT ============
+let charts = {};
+function renderReport(){
+  buildYearSelect($('#rptYear'), false);
+  $('#rptYear').onchange = drawReport;
+  drawReport();
+}
+function drawReport(){
+  const year = $('#rptYear').value;
+  const list = applicants.filter(a=>String(a.yearRecord)===year);
+  const s = summarize(list);
+  const g1 = list.filter(a=>String(a.group)==='1').length;
+  const g2 = list.filter(a=>String(a.group)==='2').length;
+
+  const card = (lbl,v,sub,cls='') => `<div class="stat-card ${cls}"><div class="stat-label">${lbl}</div><div class="stat-value">${v}</div><div class="stat-pct">${sub}</div></div>`;
+  $('#rptKPI').innerHTML = [
+    card('ผู้ยื่นขอทั้งหมด', s.t+' ราย', `ปีงบประมาณ ${year}`),
+    card('กลุ่มที่ 1 (เข้าเกณฑ์)', g1, `<strong>${s.t?Math.round(g1*100/s.t):0}%</strong>`,'purple'),
+    card('กลุ่มที่ 2 (ประสงค์)', g2, `<strong>${s.t?Math.round(g2*100/s.t):0}%</strong>`,'amber'),
+    card('ดำเนินการเรียบร้อย', s.d, `<strong>${s.dPct}%</strong>`, 'green'),
+  ].join('');
+
+  // Status chart
+  Object.values(charts).forEach(c=>c&&c.destroy());
+  const ORANGE='#f37321', PURPLE='#7b5aa6', PURPLE2='#a384c8', PURPLE3='#cdbade';
+
+  charts.status = new Chart($('#chartStatus'),{
+    type:'doughnut',
+    data:{
+      labels:['ดำเนินการเรียบร้อย','อยู่ระหว่างดำเนินการ','ยังไม่ดำเนินการ'],
+      datasets:[{data:[s.d,s.p,s.n], backgroundColor:['#16a34a',ORANGE,'#cbd5e1'], borderWidth:2, borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:"'IBM Plex Sans Thai'",size:12}}}}}
+  });
+
+  charts.group = new Chart($('#chartGroup'),{
+    type:'pie',
+    data:{labels:['กลุ่มที่ 1 (เข้าเกณฑ์)','กลุ่มที่ 2 (ประสงค์)'],datasets:[{data:[g1,g2],backgroundColor:[ORANGE,PURPLE],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:"'IBM Plex Sans Thai'",size:12}}}}}
+  });
+
+  // Pipeline: count by status step
+  const counts = STATUSES.map(s=>list.filter(a=>a.status===s.n).length);
+  charts.pipeline = new Chart($('#chartPipeline'),{
+    type:'bar',
+    data:{labels:STATUSES.map(s=>s.short),datasets:[{label:'จำนวน',data:counts,backgroundColor:STATUSES.map((_,i)=>i===6?'#16a34a':i===0?'#cbd5e1':PURPLE)}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{family:"'IBM Plex Sans Thai'",size:10}}},y:{beginAtZero:true,ticks:{stepSize:1,font:{family:"'IBM Plex Sans Thai'"}}}}}
+  });
+
+  // Target chart (ผศ./รศ./ศ.)
+  const targets = ['ผศ.','รศ.','ศ.'];
+  const tCounts = targets.map(t=>list.filter(a=>a.target===t).length);
+  charts.target = new Chart($('#chartTarget'),{
+    type:'bar',
+    data:{labels:['ผู้ช่วยศาสตราจารย์','รองศาสตราจารย์','ศาสตราจารย์'],datasets:[{label:'จำนวน',data:tCounts,backgroundColor:[ORANGE,PURPLE,'#16a34a']}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{stepSize:1}},y:{ticks:{font:{family:"'IBM Plex Sans Thai'"}}}}}
+  });
+
+  // Trend (all years)
+  const allYears = fiscalYears().slice().sort((a,b)=>a-b);
+  const trendG1 = allYears.map(y=>applicants.filter(a=>String(a.yearRecord)===String(y) && String(a.group)==='1').length);
+  const trendG2 = allYears.map(y=>applicants.filter(a=>String(a.yearRecord)===String(y) && String(a.group)==='2').length);
+  charts.trend = new Chart($('#chartTrend'),{
+    type:'line',
+    data:{labels:allYears.map(y=>'ปี '+y),
+      datasets:[
+        {label:'กลุ่มที่ 1',data:trendG1,borderColor:ORANGE,backgroundColor:'rgba(243,115,33,.15)',tension:.3,fill:true,borderWidth:2.5},
+        {label:'กลุ่มที่ 2',data:trendG2,borderColor:PURPLE,backgroundColor:'rgba(123,90,166,.15)',tension:.3,fill:true,borderWidth:2.5}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:"'IBM Plex Sans Thai'"}}}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // Report table
+  const tb = $('#tbodyReport');
+  if(!list.length){
+    tb.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">📊</div><div>ไม่พบข้อมูลในปีงบประมาณนี้</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = list.map((a,i)=>`
+      <tr>
+        <td class="col-num">${i+1}</td>
+        <td>${a.title||''} ${a.firstName||''} ${a.lastName||''}<div style="font-size:11.5px;color:var(--c-text-muted)">${a.dept||''}</div></td>
+        <td>${groupBadge(a.group)}</td>
+        <td>${a.target||'-'}</td>
+        <td>${a.yearRecord}</td>
+        <td>${renderMiniPipeline(a.status)}</td>
+        <td>${statusBadge(a.status)}</td>
+      </tr>
+    `).join('');
+  }
+}
+
+// ============ TOOLS ============
+$('#btnExport').onclick = ()=>{
+  const data = {exportedAt:new Date().toISOString(), applicants, faculty};
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `SAHWU_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('ส่งออกข้อมูลเรียบร้อย','success');
+};
+$('#btnImport').onclick = ()=>$('#fileImport').click();
+$('#fileImport').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(d.applicants) applicants = d.applicants;
+      if(d.faculty) faculty = d.faculty;
+      saveApp(); saveFaculty();
+      refreshApplicantsTab(); renderFaculty();
+      toast('นำเข้าข้อมูลเรียบร้อย','success');
+    }catch(err){ toast('ไฟล์ไม่ถูกต้อง','error'); }
+  };
+  r.readAsText(f, 'utf-8');
+  e.target.value = '';
+};
+$('#btnPrint').onclick = ()=>window.print();
+
+
+// === Faculty due date computation ===
+function computeNextDue(f){
+  // Returns {date:'YYYY-MM-DD', rule:'...', target:'ผศ./รศ./ศ.', daysLeft:n}
+  const t = (f.title||'').replace(/\s/g,'');
+  let date=null, rule='', target='';
+  const addMonths = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth()+m); return x; };
+  const fmt = d => d ? d.toISOString().slice(0,10) : '';
+
+  // อาจารย์ / อาจารย์ ดร. → ผศ. ภายใน 2 ปี (ขยาย 2x6 เดือน) นับจากเริ่มงาน
+  if(t==='อาจารย์'||t==='อาจารย์ดร.'){
+    if(!f.startDate) return {date:null, rule:'ระบุวันที่เริ่มทำงาน', target:'ผศ.'};
+    const ext = parseInt(f.extensions||'0');
+    const baseEnd = addMonths(new Date(f.startDate), 24 + ext*6);
+    date = fmt(baseEnd); target='ผศ.';
+    rule = 'อาจารย์ → ผศ. ภายใน 2 ปี' + (ext>0?` (ขยาย ${ext*6} เดือน)`:'');
+  }
+  // ผศ./ผศ.ดร. → รศ. ภายใน 5 ปี นับจากวันที่ได้รับแต่งตั้ง
+  else if(t==='ผศ.'||t==='ผศ.ดร.'){
+    const refDate = f.lastAppointDate || f.startDate;
+    if(!refDate) return {date:null, rule:'ระบุวันที่ได้รับตำแหน่ง ผศ.', target:'รศ.'};
+    date = fmt(addMonths(new Date(refDate), 60));
+    target='รศ.';
+    rule='ผศ. → รศ. ภายใน 5 ปี';
+  }
+  // รศ./รศ.ดร. → ศ. ภายใน 8 ปี
+  else if(t==='รศ.'||t==='รศ.ดร.'){
+    const refDate = f.lastAppointDate || f.startDate;
+    if(!refDate) return {date:null, rule:'ระบุวันที่ได้รับตำแหน่ง รศ.', target:'ศ.'};
+    date = fmt(addMonths(new Date(refDate), 96));
+    target='ศ.';
+    rule='รศ. → ศ. ภายใน 8 ปี';
+  }
+  // ศ. — สูงสุดแล้ว
+  else if(t==='ศ.'||t==='ศ.ดร.'){
+    return {date:null, rule:'ตำแหน่งสูงสุด — ไม่ต้องขอเพิ่ม', target:'-'};
+  }
+
+  if(date){
+    const days = Math.ceil((new Date(date) - new Date())/86400000);
+    return {date, rule, target, daysLeft:days};
+  }
+  return {date:null, rule, target};
+}
+
+function renderDueBadge(due){
+  if(!due.date) return '<span class="text-muted" style="font-size:11.5px">'+due.rule+'</span>';
+  const d = fmtDate(due.date);
+  const dl = due.daysLeft;
+  let cls = 'fac-due-ok', label = 'พอเวลา';
+  if(dl < 0){cls='fac-due-warning'; label = `เลย ${Math.abs(dl)} วัน`;}
+  else if(dl <= 180){cls='fac-due-soon'; label = `เหลือ ${dl} วัน`;}
+  else label = `เหลือ ${dl} วัน`;
+  return `<div><strong>${d}</strong></div><span class="${cls}">→ ${due.target} • ${label}</span>`;
+}
+
+function updateFacDuePreview(){
+  const tmp = {
+    title: $('#facTitle').value,
+    startDate: $('#facStartDate').value,
+    lastAppointDate: $('#facLastAppointDate').value,
+    extensions: $('#facExtensions').value
+  };
+  const due = computeNextDue(tmp);
+  const fld = $('#facNextDueDate');
+  if(fld){
+    fld.value = due.date || '';
+    const r = $('#facDueRule');
+    if(r){
+      r.innerHTML = due.date
+        ? `<strong>คำนวณอัตโนมัติ:</strong> ${due.rule} → ต้องยื่นขอ <strong>${due.target}</strong> ภายใน <strong>${fmtDate(due.date)}</strong>`
+        : `<strong>หมายเหตุ:</strong> ${due.rule||'กรุณาระบุข้อมูลที่จำเป็นเพื่อให้ระบบคำนวณวันครบกำหนด'}`;
+    }
+  }
+}
+['facTitle','facStartDate','facLastAppointDate','facExtensions'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener('change', updateFacDuePreview); el.addEventListener('input', updateFacDuePreview); }
+});
+
+
+// === ส่วนที่ 2: ศ. method selector toggle ===
+(function(){
+  const cb = document.getElementById('appP2TypeProf');
+  const wrap = document.getElementById('profMethodWrap');
+  if(cb && wrap){
+    cb.addEventListener('change', ()=>{
+      wrap.classList.toggle('hide', !cb.checked);
+      if(!cb.checked){
+        document.querySelectorAll('input[name="profMethod"]').forEach(r=>r.checked=false);
+        document.querySelectorAll('.method-option').forEach(o=>o.classList.remove('sel'));
+      }
+    });
+  }
+  document.querySelectorAll('.method-option').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      document.querySelectorAll('.method-option').forEach(o=>o.classList.remove('sel'));
+      opt.classList.add('sel');
+      const r = opt.querySelector('input[type=radio]');
+      if(r){ r.checked = true; }
+      const cb2 = document.getElementById('appP2TypeProf');
+      if(cb2 && !cb2.checked){ cb2.checked = true; }
+    });
+  });
+})();
+
+
+
+// ============ FACULTY DASHBOARD ENHANCEMENTS ============
+function updateFacLastUpdatedPill(){
+  const lastUpd = faculty.filter(f=>f.updatedAt).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt))[0];
+  const pill = document.getElementById('facLastUpdate');
+  if(pill){
+    const txt = lastUpd ? new Date(lastUpd.updatedAt).toLocaleString('th-TH-u-ca-buddhist',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : 'ยังไม่มีการอัปเดต';
+    pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.78.94 6.5 2.5L21 8"/><polyline points="21 3 21 9 15 9"/></svg> อัปเดตล่าสุด: ${txt}`;
+  }
+}
+
+function renderDueDashboard(){
+  // Compute due for each faculty, sort by urgency
+  const list = faculty.map(f=>({f, due: computeNextDue(f)}))
+    .filter(x=>x.due.date) // only those with calculable due
+    .sort((a,b)=>{
+      // Overdue first (most overdue = smallest daysLeft)
+      // For non-overdue, smallest daysLeft first
+      return a.due.daysLeft - b.due.daysLeft;
+    });
+
+  const overdue = list.filter(x=>x.due.daysLeft < 0).length;
+  const soon = list.filter(x=>x.due.daysLeft >= 0 && x.due.daysLeft <= 180).length;
+  document.getElementById('dueOverdueCount').textContent = `เลยกำหนด ${overdue} ท่าน`;
+  document.getElementById('dueSoonCount').textContent = `ใกล้ครบ (≤6 เดือน) ${soon} ท่าน`;
+
+  const container = document.getElementById('dueList');
+  if(!list.length){
+    container.innerHTML = '<div class="due-empty">ยังไม่มีข้อมูลวันที่เริ่มงาน/วันที่ได้รับตำแหน่ง — กรุณาแก้ไขข้อมูลคณาจารย์เพื่อให้ระบบคำนวณวันครบกำหนดได้</div>';
+    return;
+  }
+  // Show top 15
+  const top = list.slice(0, 15);
+  container.innerHTML = top.map(({f, due}, i)=>{
+    const dl = due.daysLeft;
+    let cls = '', label = '';
+    if(dl < 0){ cls='overdue'; label = `<span class="fac-due-warning">เลยกำหนด ${Math.abs(dl)} วัน</span>`; }
+    else if(dl <= 180){ cls='soon'; label = `<span class="fac-due-soon">เหลือ ${dl} วัน</span>`; }
+    else { label = `<span class="fac-due-ok">เหลือ ${dl} วัน</span>`; }
+    return `<div class="due-item ${cls}" onclick="editFac('${f.id}')">
+      <div class="due-rank">${i+1}</div>
+      <div class="due-info">
+        <div class="due-name">${f.title} ${f.firstName} ${f.lastName}</div>
+        <div class="due-meta">${f.department||'-'} • <span class="due-target">→ ${due.target}</span> • ${due.rule}</div>
+      </div>
+      <div class="due-time">
+        <div class="due-date-line">${fmtDate(due.date)}</div>
+        ${label}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Hook into renderFaculty: extend it
+const _origRenderFaculty = window.renderFaculty || (typeof renderFaculty === 'function' ? renderFaculty : null);
+if(typeof renderFaculty === 'function'){
+  const _orig = renderFaculty;
+  window.renderFaculty = function(){
+    _orig();
+    updateFacLastUpdatedPill();
+    renderDueDashboard();
+  };
+  // Override the global reference so existing calls use the new function
+  renderFaculty = window.renderFaculty;
+}
+
+
+// Show/hide contract note field based on selection
+document.getElementById('facContract').addEventListener('change', function(){
+  document.getElementById('facContractNoteWrap').classList.toggle('hide', this.value !== 'อื่น ๆ');
+});
+// (updatedAt tracking is integrated directly into the save handler below)
+
+// ============ SHARE / DEPLOY ============
+document.getElementById('btnShare').onclick = ()=>{
+  // Show current URL + QR
+  const url = location.href;
+  document.getElementById('shareUrl').textContent = url;
+  drawQR(url, document.getElementById('qrCanvas'));
+  document.getElementById('snapshotResult').classList.add('hide');
+  openModal('modalShare');
+};
+document.getElementById('btnCopyUrl').onclick = ()=>{
+  navigator.clipboard.writeText(document.getElementById('shareUrl').textContent).then(()=>toast('คัดลอกลิงก์แล้ว','success'));
+};
+document.getElementById('btnGenSnapshot').onclick = ()=>{
+  const data = {applicants, faculty, ts: new Date().toISOString()};
+  const json = JSON.stringify(data);
+  // base64 encode (UTF-8 safe)
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  const url = location.origin + location.pathname + '#snapshot=' + b64;
+  document.getElementById('snapshotUrl').textContent = url;
+  document.getElementById('snapshotResult').classList.remove('hide');
+  document.getElementById('snapshotInfo').textContent = `Snapshot รวมข้อมูล: ผู้ยื่นขอ ${applicants.length} • อาจารย์ ${faculty.length} | ขนาด ~${Math.round(b64.length/1024)} KB`;
+};
+document.getElementById('btnCopySnap').onclick = ()=>{
+  navigator.clipboard.writeText(document.getElementById('snapshotUrl').textContent).then(()=>toast('คัดลอกลิงก์ Snapshot แล้ว','success'));
+};
+
+// Auto-load snapshot from URL on init
+function tryLoadSnapshot(){
+  const m = location.hash.match(/#snapshot=(.+)/);
+  if(!m) return;
+  try{
+    const json = decodeURIComponent(escape(atob(m[1])));
+    const d = JSON.parse(json);
+    if(confirm(`พบ Snapshot ในลิงก์\n• ผู้ยื่นขอ: ${(d.applicants||[]).length}\n• อาจารย์: ${(d.faculty||[]).length}\n\nต้องการนำเข้าและแทนที่ข้อมูลปัจจุบันหรือไม่?`)){
+      if(d.applicants) applicants = d.applicants;
+      if(d.faculty) faculty = d.faculty;
+      saveApp(); saveFaculty();
+      location.hash = '';
+      location.reload();
+    } else {
+      location.hash = '';
+    }
+  } catch(err){
+    console.warn('Invalid snapshot:', err);
+  }
+}
+
+// Simple QR code renderer (SVG-based, no external lib)
+function drawQR(text, container){
+  // Use a free QR API as image fallback (works only when online)
+  // For offline robust QR, we'd need a full lib. Use Google Chart API as simplest fallback.
+  const size = 220;
+  const encoded = encodeURIComponent(text);
+  // Use api.qrserver.com (free public QR generator)
+  container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encoded}&color=7b5aa6&bgcolor=FFFFFF&qzone=1" width="${size}" height="${size}" alt="QR" style="display:block">`;
+}
+
+tryLoadSnapshot();
+
+// ============ INIT ============
+refreshApplicantsTab();
+renderFaculty();
+</script>
+</body>
+</html>
